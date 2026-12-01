@@ -1,0 +1,94 @@
+# Pokédex Explorer
+
+A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, powered by the free [PokéAPI](https://pokeapi.co/).
+
+## Features
+
+- Home page with Pokémon cards, official artwork, Pokédex numbers, and types.
+- Search by Pokémon name or Pokédex number.
+- Filter by Pokémon type using the API's type endpoint.
+- Sort by number or name.
+- Pagination (24 Pokémon per page).
+- Individual detail page for every Pokémon.
+- Detail data includes types, base stats, abilities, moves, forms, sprites, cries, game appearances, held items, species data, breeding information, and evolution family.
+- Responsive layout powered by Bootstrap 5.3.9 grid utilities and custom CSS.
+- Monochrome black-and-white palette across listing and detail pages.
+- High-contrast hero with Pokémon artwork above the listing.
+- Large Pokémon image-gallery footer with useful resource links.
+- API responses are cached in memory on the home page to avoid repeat requests.
+- Source code is formatted with consistent indentation and explanatory comments for the code statements and logical sections.
+- Every Pokémon card has a dedicated **View details** button; the artwork itself is not a navigation link.
+
+## Project structure
+
+```text
+pokedex-js/
+├── index.html
+├── details.html
+├── css/
+│   └── styles.css
+├── js/
+│   ├── app.js
+│   └── details.js
+└── README.md
+```
+
+## Run the project
+
+1. Extract the ZIP file.
+2. Open the project folder in Visual Studio Code.
+3. Start a local server (recommended: VS Code Live Server, XAMPP, or another static HTTP server).
+4. Open `index.html` through the local server.
+
+You can also open `index.html` directly in a modern browser, but a local server is recommended.
+
+## Styling and responsive layout
+
+- Bootstrap 5.3.9 is loaded from the official jsDelivr CDN; no npm installation is required.
+- Custom CSS applies the black-and-white visual theme.
+- Hero and footer artwork are loaded from the public PokeAPI sprites GitHub repository.
+
+## API endpoints used
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /pokemon?limit=2000&offset=0` | Loads the Pokémon name index. |
+| `GET /pokemon/{id-or-name}` | Loads Pokémon details. |
+| `GET /type` | Loads available Pokémon types. |
+| `GET /type/{type}` | Gets Pokémon belonging to a selected type. |
+| `GET /pokemon-species/{id-or-name}` | Loads species, flavor text, breeding, and classification data. |
+| `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |
+
+Base URL: `https://pokeapi.co/api/v2/`
+
+## Notes
+
+- PokéAPI is a public, community-maintained REST API. This project only sends GET requests.
+- Search is performed locally against the complete Pokémon name index retrieved from the API.
+- The moves panel displays up to 60 move names to keep the detail page readable. The full move list count is also shown.
+- Pokémon height is converted from decimetres to metres, and weight from hectograms to kilograms.
+- Some species fields are optional and may be unavailable for certain Pokémon.
+- Pokémon names and artwork are trademarks and/or property of their respective owners. This project is an educational, non-commercial API client.
+
+
+## Latest visual refinements
+
+- Black header and navigation with white branding and links.
+- Phone screens display one full-width Pokémon card per row.
+- Tablet screens display two cards per row, standard desktop screens display three, and wide desktop screens display four.
+- Desktop cards use larger artwork, more internal spacing, and a more spacious grid than the mobile layout.
+- Details are opened with a dedicated, keyboard-accessible button on each card.
+- Pokémon artwork remains in its original full color; the monochrome palette applies to the interface.
+- Type badges use familiar Pokémon game type colors.
+
+
+## Pokémon listing layout
+
+The Pokémon listing uses a dedicated CSS Grid rather than mixing Bootstrap row/column sizing with custom card widths. This prevents cards from unexpectedly taking the full row.
+
+- Desktop (1200px and wider): four Pokémon per row.
+- Laptop / standard tablet landscape (768px–1199px): three Pokémon per row.
+- Small tablet (576px–767px): two Pokémon per row.
+- Phone (575px and narrower): one full-width Pokémon per row.
+
+The cards retain the original compact listing appearance, and each card keeps its separate **View details** button.

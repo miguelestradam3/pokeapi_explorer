@@ -1,0 +1,483 @@
+/* Defines the shared colors, typography, and sizing tokens used throughout the application. */
+:root { --ink: #20243a; --muted: #7b8197; --paper: #f5f6fb; --white: #ffffff; --red: #ef5350; --purple: #7164df; --line: #e9eaf2; --shadow: 0 14px 40px rgba(32,36,58,.08); }
+/* Applies consistent box sizing and removes the browser's default spacing. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* Sets the global font, text color, and page background. */
+body { min-height: 100vh; background: var(--paper); color: var(--ink); font-family: "Nunito", sans-serif; }
+/* Styles links consistently across the site. */
+a { color: inherit; text-decoration: none; }
+/* Keeps form controls aligned with the application's typography. */
+button, input, select { font: inherit; }
+/* Builds the horizontal header and separates it from the page content. */
+.site-header { height: 76px; padding: 0 max(5vw, calc((100vw - 1180px)/2)); display: flex; align-items: center; justify-content: space-between; background: var(--white); border-bottom: 1px solid var(--line); }
+/* Styles the brand wordmark. */
+.brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 900; letter-spacing: -.8px; }
+/* Styles the circular brand symbol. */
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: white; background: var(--red); font-size: 1.3rem; }
+/* Highlights the second part of the brand name. */
+.brand-accent { color: var(--red); }
+/* Aligns the navigation links. */
+.main-nav { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: .92rem; font-weight: 800; }
+/* Highlights the active navigation link. */
+.main-nav a.active, .main-nav a:hover { color: var(--red); }
+/* Constrains the page width and centers its content. */
+.container { width: min(1180px, 90%); margin: 0 auto; }
+/* Creates the large introductory hero panel. */
+.hero { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 300px; margin: 38px 0 34px; padding: 48px 7%; overflow: hidden; border-radius: 28px; color: white; background: linear-gradient(115deg, #252947, #46417f 70%, #7164df); }
+/* Keeps the hero text above decorative artwork. */
+.hero-copy { position: relative; z-index: 1; max-width: 620px; }
+/* Styles small uppercase section labels. */
+.eyebrow { margin-bottom: 9px; color: #aaa8f8; font-size: .72rem; font-weight: 900; letter-spacing: 2px; }
+/* Styles the hero headline. */
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -1.8px; }
+/* Colors the emphasized headline phrase. */
+.hero h1 span { color: #ffcf6e; }
+/* Styles the hero supporting paragraph. */
+.hero-description { max-width: 450px; margin-top: 17px; color: #e1e0f3; font-size: 1rem; }
+/* Creates the oversized decorative circle in the hero. */
+.hero-orb { position: absolute; top: -110px; right: 9%; display: grid; place-items: center; width: 390px; height: 390px; border: 38px solid rgba(255,255,255,.12); border-radius: 50%; background: rgba(255,255,255,.08); }
+/* Styles the lightning symbol inside the decorative circle. */
+.hero-orb span { color: #ffcf6e; font-size: 8rem; transform: rotate(-12deg); }
+/* Lays out the search and filter controls. */
+.toolbar { display: grid; grid-template-columns: minmax(240px, 1fr) 190px 230px; gap: 14px; margin-bottom: 42px; }
+/* Styles the search input container. */
+.search-box { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 17px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--muted); }
+/* Styles the search symbol. */
+.search-box > span { font-size: 1.6rem; line-height: 1; }
+/* Removes default search input borders and allows it to fill its container. */
+.search-box input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .9rem; }
+/* Styles the keyboard shortcut hint. */
+.search-box kbd { padding: 2px 7px; border: 1px solid var(--line); border-radius: 5px; font-size: .75rem; }
+/* Styles the filter labels and select controls. */
+.filter-control { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 5px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+/* Styles the small filter label. */
+.filter-control span { color: var(--muted); font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; }
+/* Styles the filter dropdown. */
+.filter-control select { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .88rem; font-weight: 800; }
+/* Aligns the result heading and pagination label. */
+.results-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 20px; }
+/* Styles the result section heading. */
+.results-heading h2 { display: flex; align-items: center; gap: 12px; font-size: 1.7rem; font-weight: 900; }
+/* Styles the result count pill. */
+.count-pill { padding: 4px 10px; border-radius: 20px; color: var(--purple); background: #eeecff; font-size: .78rem; }
+/* Styles the current page indicator. */
+.page-label { color: var(--muted); font-size: .85rem; font-weight: 800; }
+/* Creates a responsive grid for Pokémon cards. */
+.pokemon-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+/* Styles each Pokémon card. */
+.pokemon-card { position: relative; display: block; min-width: 0; padding: 17px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--white); box-shadow: 0 5px 18px rgba(32,36,58,.025); transition: transform .2s ease, box-shadow .2s ease; }
+/* Adds a lift effect when a card is hovered. */
+.pokemon-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+/* Styles the Pokémon number in each card. */
+.card-number { color: #a6aabd; font-size: .78rem; font-weight: 900; }
+/* Creates the image area of each card. */
+.card-art { display: grid; place-items: center; height: 155px; margin: 8px -2px 10px; border-radius: 15px; background: #f5f6fb; }
+/* Sizes the Pokémon artwork. */
+.card-art img { width: 145px; height: 145px; object-fit: contain; image-rendering: auto; transition: transform .2s ease; }
+/* Enlarges the Pokémon artwork slightly on hover. */
+.pokemon-card:hover .card-art img { transform: scale(1.08); }
+/* Styles the Pokémon name in each card. */
+.card-name { margin-bottom: 9px; font-size: 1.08rem; font-weight: 900; text-transform: capitalize; }
+/* Lays out type labels. */
+.type-list { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Styles the shared type badge. */
+.type-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; color: white; font-size: .68rem; font-weight: 900; text-transform: capitalize; }
+/* Defines the background color for each Pokémon type. */
+.type-normal { background: #9a9a70; } .type-fire { background: #f08030; } .type-water { background: #6890f0; } .type-electric { background: #e8bd28; } .type-grass { background: #78c850; } .type-ice { background: #78c8c8; } .type-fighting { background: #c03028; } .type-poison { background: #a040a0; } .type-ground { background: #d8b050; } .type-flying { background: #a890f0; } .type-psychic { background: #f85888; } .type-bug { background: #a8b820; } .type-rock { background: #b8a038; } .type-ghost { background: #705898; } .type-dragon { background: #7038f8; } .type-dark { background: #705848; } .type-steel { background: #b8b8d0; } .type-fairy { background: #ee99ac; }
+/* Centers loading, error, and empty-state messages. */
+.status-message { padding: 35px 15px; color: var(--muted); text-align: center; font-weight: 800; }
+/* Hides the status message when JavaScript marks it as hidden. */
+.status-message.hidden { display: none; }
+/* Aligns the previous and next page buttons. */
+.pagination { display: flex; justify-content: center; gap: 12px; margin: 32px 0 25px; }
+/* Styles the shared button appearance. */
+.button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 900; transition: opacity .2s ease, transform .2s ease; }
+/* Styles the primary action button. */
+.button-primary { color: white; background: var(--purple); }
+/* Styles the secondary action button. */
+.button-secondary { color: var(--ink); background: #e9eaf2; }
+/* Indicates a disabled button. */
+.button:disabled { cursor: not-allowed; opacity: .4; }
+/* Adds a small press effect to enabled buttons. */
+.button:not(:disabled):active { transform: scale(.97); }
+/* Styles API attribution text. */
+.api-credit { margin: 24px 0 35px; color: var(--muted); font-size: .8rem; text-align: center; }
+/* Highlights the API attribution link. */
+.api-credit a { color: var(--purple); font-weight: 900; }
+/* Styles the footer area. */
+.site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 22px max(5vw, calc((100vw - 1180px)/2)); border-top: 1px solid var(--line); color: var(--muted); background: white; font-size: .8rem; font-weight: 800; }
+/* Adds spacing to the detail page content. */
+.detail-container { padding-top: 30px; }
+/* Styles the return link above the detail page. */
+.back-link { display: inline-block; margin-bottom: 20px; color: var(--purple); font-weight: 900; }
+/* Creates the large Pokémon detail hero panel. */
+.detail-hero { display: grid; grid-template-columns: minmax(250px, .85fr) 1.15fr; gap: 35px; align-items: center; padding: 35px; border-radius: 25px; background: white; box-shadow: var(--shadow); }
+/* Styles the large Pokémon artwork panel. */
+.detail-art { display: grid; place-items: center; min-height: 310px; border-radius: 20px; background: #f5f6fb; }
+/* Sizes the large Pokémon artwork. */
+.detail-art img { width: min(100%, 310px); height: 300px; object-fit: contain; }
+/* Styles the detail page Pokémon name. */
+.detail-title { margin: 4px 0 12px; font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; line-height: 1.05; text-transform: capitalize; }
+/* Styles the detail page number. */
+.detail-number { color: var(--muted); font-size: 1rem; font-weight: 900; }
+/* Styles the flavor text. */
+.flavor-text { margin: 18px 0; color: var(--muted); line-height: 1.7; }
+/* Creates a row of quick facts. */
+.quick-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+/* Styles each quick fact tile. */
+.fact-box { padding: 13px; border-radius: 12px; background: #f5f6fb; }
+/* Styles the quick fact label. */
+.fact-box span { display: block; color: var(--muted); font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+/* Styles the quick fact value. */
+.fact-box strong { display: block; margin-top: 4px; font-size: 1rem; }
+/* Creates a responsive grid of detail information panels. */
+.detail-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 22px 0; }
+/* Styles an individual detail panel. */
+.info-panel { min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 20px; background: white; }
+/* Styles headings inside detail panels. */
+.info-panel h3 { margin-bottom: 17px; font-size: 1.12rem; font-weight: 900; }
+/* Creates rows for Pokémon base stats. */
+.stat-row { display: grid; grid-template-columns: 105px 35px 1fr; gap: 10px; align-items: center; margin: 12px 0; font-size: .82rem; font-weight: 800; text-transform: capitalize; }
+/* Styles the track behind each stat bar. */
+.stat-track { height: 9px; overflow: hidden; border-radius: 10px; background: #eceef5; }
+/* Styles the colored stat bar itself. */
+.stat-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7164df, #a49bff); }
+/* Lays out abilities, moves, and other tag lists. */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Styles neutral information tags. */
+.info-tag { padding: 7px 11px; border-radius: 9px; color: #555a72; background: #f0f1f7; font-size: .78rem; font-weight: 800; text-transform: capitalize; }
+/* Styles small descriptive metadata lists. */
+.metadata-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Styles an individual metadata item. */
+.metadata-item { padding: 11px; border-radius: 10px; background: #f5f6fb; }
+/* Styles metadata labels. */
+.metadata-item span { display: block; color: var(--muted); font-size: .68rem; font-weight: 900; text-transform: uppercase; }
+/* Styles metadata values. */
+.metadata-item strong { display: block; margin-top: 3px; overflow-wrap: anywhere; font-size: .88rem; text-transform: capitalize; }
+/* Creates a gallery for alternate Pokémon sprites. */
+.sprite-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+/* Styles each sprite gallery tile. */
+.sprite-tile { display: grid; place-items: center; min-height: 100px; padding: 8px; border-radius: 12px; background: #f5f6fb; }
+/* Sizes sprite images in the gallery. */
+.sprite-tile img { width: 80px; height: 80px; object-fit: contain; }
+/* Styles sprite labels. */
+.sprite-tile span { color: var(--muted); font-size: .65rem; font-weight: 800; text-align: center; text-transform: capitalize; }
+/* Styles the audio playback control. */
+.cries-audio { width: 100%; margin-top: 8px; }
+/* Makes the layout adapt to medium screens and tablets. */
+@media (max-width: 900px) { .pokemon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .toolbar { grid-template-columns: 1fr 1fr; } .search-box { grid-column: 1 / -1; } .detail-hero { grid-template-columns: 1fr 1fr; gap: 20px; padding: 25px; } }
+/* Makes the layout adapt to phones. */
+@media (max-width: 620px) { .site-header { height: 65px; padding: 0 5%; } .main-nav { gap: 14px; font-size: .8rem; } .container { width: 92%; } .hero { min-height: 260px; margin: 22px 0 25px; padding: 30px 7%; } .hero-orb { right: -180px; opacity: .55; } .hero h1 { font-size: 2.25rem; } .hero-description { max-width: 280px; font-size: .9rem; } .toolbar { grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 30px; } .filter-control { min-width: 0; padding: 7px 10px; } .filter-control select { font-size: .77rem; } .results-heading h2 { font-size: 1.35rem; } .pokemon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; } .pokemon-card { padding: 11px; border-radius: 15px; } .card-art { height: 120px; } .card-art img { width: 115px; height: 115px; } .card-name { font-size: .95rem; } .type-badge { padding: 4px 8px; font-size: .62rem; } .site-footer { flex-direction: column; text-align: center; } .detail-hero { grid-template-columns: 1fr; padding: 16px; } .detail-art { min-height: 230px; } .detail-art img { height: 220px; } .detail-sections { grid-template-columns: 1fr; } .quick-facts { gap: 7px; } .fact-box { padding: 10px; } .stat-row { grid-template-columns: 85px 28px 1fr; gap: 7px; font-size: .75rem; } .info-panel { padding: 18px; } }
+/* Keeps very narrow phone layouts readable. */
+@media (max-width: 360px) { .pokemon-grid { grid-template-columns: 1fr 1fr; } .hero h1 { font-size: 1.9rem; } .search-box { padding: 0 10px; } .search-box input { font-size: .78rem; } }
+
+
+/* Replaces the previous colorful theme with black, white, and neutral gray. */
+:root { --ink:#080808; --muted:#777; --paper:#f5f5f5; --white:#fff; --red:#080808; --purple:#080808; --line:#e4e4e4; --shadow:0 18px 55px rgba(0,0,0,.09); }
+/* Keeps the page background and typography monochrome. */
+body { background:#f5f5f5; color:#080808; }
+/* Uses Bootstrap's row and columns for responsive Pokémon cards. */
+.pokemon-grid { display:flex; flex-wrap:wrap; }
+/* Gives each card a crisp monochrome appearance. */
+.pokemon-card { border:1px solid #e1e1e1; border-radius:3px; color:#111; background:#fff; }
+/* Keeps card links black when hovered. */
+.pokemon-card:hover { color:#000; }
+/* Uses grayscale artwork in the listing cards. */
+.card-art { border-radius:0; background:#f0f0f0; }
+/* Applies the grayscale treatment to Pokémon card images. */
+.card-art img { filter:grayscale(1); }
+/* Uses grayscale artwork on the Pokémon details page. */
+.detail-art img, .sprite-tile img { filter:grayscale(1); }
+/* Converts every type badge to a monochrome outlined label. */
+.type-badge { border:1px solid #222; border-radius:2px; color:#111; background:#fff; }
+/* Makes the main navigation monochrome. */
+.main-nav a.active, .main-nav a:hover, .api-credit a { color:#000; }
+/* Makes the result count a black-and-white pill. */
+.count-pill { border-radius:2px; color:#fff; background:#080808; }
+/* Uses black for the primary pagination button. */
+.button-primary { border:1px solid #080808; border-radius:2px; color:#fff; background:#080808; }
+/* Uses white for the secondary pagination button. */
+.button-secondary { border:1px solid #080808; border-radius:2px; color:#080808; background:#fff; }
+/* Makes the stat bars black. */
+.stat-fill { background:linear-gradient(90deg,#111,#555); }
+/* Makes neutral detail tags grayscale. */
+.info-tag { border:1px solid #ddd; border-radius:2px; color:#333; background:#f1f1f1; }
+/* Creates a large black hero section above the Pokémon listing. */
+.hero { position:relative; min-height:390px; margin:36px 0 44px; padding:55px 7%; overflow:hidden; border-radius:3px; color:#fff; background:#050505; }
+/* Keeps the hero copy above the decorative artwork. */
+.hero-copy { position:relative; z-index:2; max-width:570px; }
+/* Styles the small hero label. */
+.hero .eyebrow { color:#aaa; letter-spacing:2.5px; }
+/* Styles the main hero headline. */
+.hero h1 { color:#fff; font-size:clamp(2.8rem,6vw,5rem); font-weight:900; line-height:.98; letter-spacing:-3px; }
+/* Gives the emphasized headline a white outline effect. */
+.hero h1 span { color:#050505; -webkit-text-stroke:1.5px #fff; }
+/* Styles the hero supporting copy. */
+.hero-description { max-width:430px; margin:22px 0 26px; color:#bbb; line-height:1.7; }
+/* Styles the hero call-to-action link. */
+.hero-button { display:inline-flex; gap:20px; padding:12px 19px; border:1px solid #fff; color:#000; background:#fff; font-size:.85rem; font-weight:900; }
+/* Inverts the hero button on hover. */
+.hero-button:hover { color:#fff; background:transparent; }
+/* Positions the hero artwork collage. */
+.hero-artwork { position:absolute; top:0; right:4%; width:48%; height:100%; }
+/* Styles Pokémon images inside the hero. */
+.hero-pokemon { position:absolute; z-index:1; width:clamp(125px,18vw,230px); height:auto; object-fit:contain; filter:grayscale(1) contrast(1.2); }
+/* Places Pikachu inside the hero collage. */
+.hero-pokemon-one { top:25%; left:4%; width:clamp(110px,15vw,190px); }
+/* Places Charizard inside the hero collage. */
+.hero-pokemon-two { top:7%; right:2%; width:clamp(160px,22vw,285px); }
+/* Places Mewtwo inside the hero collage. */
+.hero-pokemon-three { bottom:-12%; left:37%; width:clamp(140px,18vw,230px); }
+/* Draws a decorative orbit around the hero artwork. */
+.hero-orbit { position:absolute; display:block; border:1px solid rgba(255,255,255,.24); border-radius:50%; }
+/* Sets the dimensions of the large orbit. */
+.hero-orbit-one { top:4%; right:1%; width:340px; height:340px; }
+/* Sets the dimensions of the small orbit. */
+.hero-orbit-two { top:15%; right:11%; width:230px; height:230px; }
+/* Adds a large subtle watermark to the hero. */
+.hero-watermark { position:absolute; right:4%; bottom:-25px; color:rgba(255,255,255,.045); font-size:clamp(4rem,11vw,9rem); font-weight:900; letter-spacing:-8px; }
+/* Creates the large black footer background. */
+.pokemon-footer { margin-top:70px; color:#fff; background:#050505; }
+/* Creates a gallery strip above the footer text. */
+.footer-gallery { display:grid; grid-template-columns:repeat(6,1fr); min-height:185px; padding:15px max(5vw,calc((100vw - 1180px)/2)); overflow:hidden; border-bottom:1px solid #292929; background:#101010; }
+/* Sizes and styles the footer Pokémon images. */
+.footer-gallery img { width:100%; height:155px; object-fit:contain; filter:grayscale(1) brightness(.9); opacity:.8; transition:opacity .2s,transform .2s; }
+/* Adds a subtle hover animation to footer images. */
+.footer-gallery img:hover { opacity:1; transform:translateY(-7px); }
+/* Lays out the footer information in three columns. */
+.footer-content { display:grid; grid-template-columns:1.7fr 1fr 1fr; gap:60px; padding-top:55px; padding-bottom:50px; }
+/* Styles the footer brand. */
+.footer-brand { display:inline-flex; align-items:center; gap:9px; color:#fff; font-size:1.7rem; font-weight:900; }
+/* Keeps the footer logo white. */
+.footer-brand .brand-mark { color:#fff; }
+/* Styles the footer brand accent. */
+.footer-brand > span:last-child { margin-left:-9px; color:#aaa; }
+/* Styles the footer introduction paragraph. */
+.footer-brand-block p { max-width:410px; margin-top:18px; color:#aaa; font-size:.9rem; line-height:1.8; }
+/* Styles footer column headings. */
+.footer-column h3 { margin:8px 0 18px; color:#fff; font-size:.85rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; }
+/* Styles footer resource links. */
+.footer-column a { display:block; width:fit-content; margin:11px 0; color:#aaa; font-size:.85rem; }
+/* Highlights footer links on hover. */
+.footer-column a:hover { color:#fff; text-decoration:underline; }
+/* Separates the footer credits from its content. */
+.footer-bottom { display:flex; justify-content:space-between; gap:20px; padding-top:20px; padding-bottom:22px; border-top:1px solid #292929; color:#777; font-size:.75rem; }
+/* Adapts the hero and footer to tablet widths. */
+@media(max-width:900px) { .hero-artwork{right:-7%;width:53%;} .footer-content{gap:30px;} }
+/* Adapts the hero, footer, and details to phone widths. */
+@media(max-width:620px) { .hero{min-height:430px;margin:22px 0 30px;padding:30px 7%;align-items:flex-start;} .hero h1{font-size:3rem;letter-spacing:-2px;} .hero-description{max-width:280px;font-size:.9rem;} .hero-artwork{top:auto;right:0;bottom:0;width:100%;height:205px;opacity:.8;} .hero-pokemon-one{top:22%;left:4%;width:115px;} .hero-pokemon-two{top:0;right:5%;width:155px;} .hero-pokemon-three{bottom:-30%;left:38%;width:135px;} .hero-orbit-one{top:-5%;right:1%;width:220px;height:220px;} .hero-orbit-two{top:10%;right:13%;width:150px;height:150px;} .hero-watermark{bottom:-5px;font-size:4rem;} .footer-gallery{grid-template-columns:repeat(3,1fr);min-height:0;padding:12px 4%;} .footer-gallery img{height:105px;} .footer-content{grid-template-columns:1fr 1fr;gap:25px;padding-top:35px;padding-bottom:30px;} .footer-brand-block{grid-column:1/-1;} .footer-bottom{flex-direction:column;gap:8px;} .detail-hero{grid-template-columns:1fr;} .detail-sections{grid-template-columns:1fr;} }
+/* Keeps the footer readable on very narrow phones. */
+@media(max-width:360px) { .footer-content{grid-template-columns:1fr;} .footer-brand-block{grid-column:auto;} }
+
+
+/* Makes the site header and navigation a solid black bar with white lettering. */
+.site-header { background:#050505; border-bottom:1px solid #252525; color:#fff; }
+/* Keeps the brand wordmark white in the black header. */
+.site-header .brand, .site-header .brand-accent { color:#fff; }
+/* Gives the circular brand mark a white outline and white symbol. */
+.site-header .brand-mark { color:#fff; background:transparent; border:2px solid #fff; }
+/* Keeps navigation links white and readable on the dark header. */
+.site-header .main-nav { color:#d8d8d8; }
+/* Highlights active and hovered navigation links without introducing color. */
+.site-header .main-nav a.active, .site-header .main-nav a:hover { color:#fff; text-decoration:underline; text-underline-offset:5px; }
+
+/* Restores the original full-color Pokémon artwork in cards, hero, detail panels, sprites, and footer. */
+.card-art img, .hero-pokemon, .detail-art img, .sprite-tile img, .footer-gallery img { filter:none !important; }
+/* Keeps footer artwork at full color and full opacity. */
+.footer-gallery img { opacity:1; }
+/* Uses Bootstrap's responsive grid with one full-width card per phone row. */
+.pokemon-card { width:100%; }
+/* Makes each card fill the available mobile row rather than sharing half the width. */
+@media (max-width:575.98px) {
+  .pokemon-grid { --bs-gutter-x:1rem; --bs-gutter-y:1rem; }
+  .pokemon-card { flex:0 0 100%; max-width:100%; }
+  .card-art { height:190px; }
+  .card-art img { width:175px; height:175px; }
+}
+/* Restores the familiar game-inspired color for each Pokémon type badge. */
+.type-badge { border:0; border-radius:20px; color:#fff; }
+/* Sets the canonical game-style color for Normal Pokémon. */
+.type-normal { background:#A8A878 !important; color:#fff; }
+/* Sets the canonical game-style color for Fire Pokémon. */
+.type-fire { background:#F08030 !important; color:#fff; }
+/* Sets the canonical game-style color for Water Pokémon. */
+.type-water { background:#6890F0 !important; color:#fff; }
+/* Sets the canonical game-style color for Electric Pokémon. */
+.type-electric { background:#F8D030 !important; color:#222; }
+/* Sets the canonical game-style color for Grass Pokémon. */
+.type-grass { background:#78C850 !important; color:#fff; }
+/* Sets the canonical game-style color for Ice Pokémon. */
+.type-ice { background:#98D8D8 !important; color:#222; }
+/* Sets the canonical game-style color for Fighting Pokémon. */
+.type-fighting { background:#C03028 !important; color:#fff; }
+/* Sets the canonical game-style color for Poison Pokémon. */
+.type-poison { background:#A040A0 !important; color:#fff; }
+/* Sets the canonical game-style color for Ground Pokémon. */
+.type-ground { background:#E0C068 !important; color:#222; }
+/* Sets the canonical game-style color for Flying Pokémon. */
+.type-flying { background:#A890F0 !important; color:#fff; }
+/* Sets the canonical game-style color for Psychic Pokémon. */
+.type-psychic { background:#F85888 !important; color:#fff; }
+/* Sets the canonical game-style color for Bug Pokémon. */
+.type-bug { background:#A8B820 !important; color:#fff; }
+/* Sets the canonical game-style color for Rock Pokémon. */
+.type-rock { background:#B8A038 !important; color:#fff; }
+/* Sets the canonical game-style color for Ghost Pokémon. */
+.type-ghost { background:#705898 !important; color:#fff; }
+/* Sets the canonical game-style color for Dragon Pokémon. */
+.type-dragon { background:#7038F8 !important; color:#fff; }
+/* Sets the canonical game-style color for Dark Pokémon. */
+.type-dark { background:#705848 !important; color:#fff; }
+/* Sets the canonical game-style color for Steel Pokémon. */
+.type-steel { background:#B8B8D0 !important; color:#222; }
+/* Sets the canonical game-style color for Fairy Pokémon. */
+.type-fairy { background:#EE99AC !important; color:#222; }
+
+/* Gives the desktop listing more breathing room and a distinct visual rhythm. */
+@media (min-width: 992px) {
+  /* Uses three cards per row on standard desktop and laptop screens. */
+  .pokemon-grid {
+    --bs-gutter-x: 1.5rem;
+    --bs-gutter-y: 1.5rem;
+  }
+
+  /* Makes each desktop card taller and more spacious. */
+  .pokemon-card {
+    min-height: 330px;
+    padding: 22px;
+    border-radius: 18px;
+  }
+
+  /* Enlarges Pokémon artwork on larger screens. */
+  .card-art {
+    height: 190px;
+    margin: 12px 0 16px;
+  }
+
+  /* Uses a larger image area for desktop artwork. */
+  .card-art img {
+    width: 180px;
+    height: 180px;
+  }
+
+  /* Increases Pokémon name size for desktop readability. */
+  .card-name {
+    font-size: 1.2rem;
+  }
+}
+
+/* Switches to four cards per row on wide desktop displays. */
+@media (min-width: 1200px) {
+  /* Adds a little more spacing between wide-screen cards. */
+  .pokemon-grid {
+    --bs-gutter-x: 1.75rem;
+    --bs-gutter-y: 1.75rem;
+  }
+}
+
+/* Styles the dedicated details link as the primary card action. */
+.details-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 18px;
+  padding: 11px 14px;
+  border: 1px solid #111;
+  border-radius: 4px;
+  color: #fff;
+  background: #080808;
+  font-size: 0.82rem;
+  font-weight: 900;
+  transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+/* Inverts the details button when a mouse pointer hovers over it. */
+.details-button:hover {
+  color: #080808;
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* Shows a visible focus ring for keyboard navigation. */
+.details-button:focus-visible {
+  outline: 3px solid #777;
+  outline-offset: 3px;
+}
+
+/* Keeps cards compact and easy to scan on mobile devices. */
+@media (max-width: 575.98px) {
+  /* Keeps the card action comfortably tappable on phones. */
+  .details-button {
+    min-height: 46px;
+    margin-top: 14px;
+  }
+}
+
+
+/* Recreates the original compact Pokédex card listing with a predictable CSS Grid layout. */
+.pokemon-grid {
+  display: grid; /* Arranges Pokémon cards in consistent rows and columns. */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* Shows four cards across on wide desktop screens. */
+  gap: 22px; /* Adds even horizontal and vertical spacing between cards. */
+  width: 100%; /* Uses the full width available inside the main content container. */
+  margin: 0; /* Removes Bootstrap row offsets and default grid margins. */
+}
+
+/* Restores the original card proportions and tidy alignment. */
+.pokemon-card {
+  width: auto; /* Lets each card use the width of its grid column. */
+  min-width: 0; /* Prevents long names or content from widening a grid column. */
+  min-height: 0; /* Lets card height follow its content instead of forcing a tall desktop card. */
+  padding: 18px; /* Adds balanced space inside each Pokémon card. */
+  border: 1px solid #dedede; /* Restores the subtle card outline. */
+  border-radius: 12px; /* Gives cards the softer shape used in the first listing design. */
+  background: #fff; /* Keeps the card surface white against the monochrome page. */
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04); /* Adds a restrained shadow for depth. */
+}
+
+/* Uses three cards per row on standard laptops and smaller desktop screens. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); /* Fits three Pokémon cards across this screen range. */
+    gap: 18px; /* Slightly tightens spacing for narrower desktop widths. */
+  }
+}
+
+/* Keeps four cards per row on wide desktop monitors. */
+@media (min-width: 1200px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* Fits four Pokémon cards across wide screens. */
+    gap: 22px; /* Gives the wider layout comfortable breathing room. */
+  }
+}
+
+/* Switches to two columns on small tablets and large phones. */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .pokemon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* Shows two cards per row on compact tablet screens. */
+    gap: 16px; /* Keeps the tablet listing compact but readable. */
+  }
+}
+
+/* Uses one full-width card per row on phones, as requested. */
+@media (max-width: 575.98px) {
+  .pokemon-grid {
+    grid-template-columns: minmax(0, 1fr); /* Stacks cards vertically on narrow phone screens. */
+    gap: 14px; /* Separates each full-width card from the next. */
+  }
+
+  .pokemon-card {
+    width: 100%; /* Makes each phone card fill the listing container. */
+    padding: 16px; /* Keeps the card content comfortably spaced on touch devices. */
+  }
+
+  .card-art {
+    height: 175px; /* Provides a generous artwork area on phones. */
+  }
+
+  .card-art img {
+    width: 160px; /* Scales the Pokémon artwork to fit the phone card. */
+    height: 160px; /* Keeps the artwork square without distortion. */
+  }
+}
