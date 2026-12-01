@@ -92,3 +92,8 @@ The Pokémon listing uses a dedicated CSS Grid rather than mixing Bootstrap row/
 - Phone (575px and narrower): one full-width Pokémon per row.
 
 The cards retain the original compact listing appearance, and each card keeps its separate **View details** button.
+
+
+## Base-stat sorting
+
+The sorting dropdown now includes both highest-to-lowest and lowest-to-highest rankings for all six base stats: HP, Attack, Defense, Special Attack, Special Defense, and Speed. The first time a base-stat ranking is selected, the app loads the required Pokémon records with a limited number of concurrent requests and displays progress. The records are cached, so later stat sorts do not repeat those API requests. Search and type filtering continue to work together with the selected stat ranking.

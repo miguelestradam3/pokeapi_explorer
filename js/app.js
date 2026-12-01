@@ -19,6 +19,8 @@ let selectedType = "";
 // Caches detailed Pokémon responses to avoid requesting the same Pokémon repeatedly.
 // Defines or stores a value used by the application.
 const pokemonCache = new Map();
+// Stores the shared task that loads base stats for the complete Pokédex only once.
+let baseStatsLoadingPromise = null;
 // Gets the Pokémon grid element from the HTML document.
 // Defines or stores a value used by the application.
 const pokemonGrid = document.getElementById("pokemonGrid");
@@ -164,22 +166,116 @@ function createPokemonCard(pokemon) {
     </article>
   `;
 }
+// Loads base stats for every Pokémon so stat sorting ranks the complete Pokédex, not only the visible page.
+// Declares an asynchronous operation that may wait for API data.
+async function ensureBaseStatsLoaded() {
+  // Skips additional API requests when every Pokémon already has its base stats.
+  if (allPokemon.every(pokemon => pokemon.baseStats)) return;
+
+  // Reuses an existing loading task if another interaction already started it.
+  if (baseStatsLoadingPromise) return baseStatsLoadingPromise;
+
+  // Creates one shared task for the complete base-stat download.
+  baseStatsLoadingPromise = (async () => {
+    // Creates a queue containing all Pokémon that still need their base stats.
+    const queue = allPokemon.filter(pokemon => !pokemon.baseStats);
+
+    // Tracks how many Pokémon have been processed for loading feedback.
+    let completed = 0;
+
+    // Tracks whether any Pokémon detail request failed.
+    let failedRequests = 0;
+
+    // Defines a worker that processes Pokémon while keeping request concurrency limited.
+    async function worker() {
+      // Continues until every Pokémon in the queue has been handled.
+      while (queue.length) {
+        // Takes the next Pokémon from the shared queue.
+        const item = queue.shift();
+
+        // Starts a protected request so one failed record does not stop the other workers.
+        try {
+          // Gets the full Pokémon record, reusing the existing response cache when possible.
+          const pokemon = await getPokemon(item.url);
+
+          // Stores base stats in a simple name-to-number object for quick sorting.
+          item.baseStats = Object.fromEntries(pokemon.stats.map(stat => [stat.stat.name, stat.base_stat]));
+        // Handles an individual Pokémon request failure without stopping other workers.
+        } catch (error) {
+          // Counts the failed request so the user can be informed if the dataset is incomplete.
+          failedRequests += 1;
+        }
+
+        // Updates the completed request count after each Pokémon is processed.
+        completed += 1;
+
+        // Shows progress periodically while loading the full stat dataset.
+        if (completed % 25 === 0 || completed === allPokemon.length) {
+          // Displays progress in the page status area.
+          showStatus(`Loading base stats: ${completed.toLocaleString()} of ${allPokemon.length.toLocaleString()} Pokémon...`);
+        }
+      }
+    }
+
+    // Starts twelve workers to balance speed and API request volume.
+    await Promise.all(Array.from({ length: 12 }, () => worker()));
+
+    // Stops sorting if one or more Pokémon could not be loaded accurately.
+    if (failedRequests) {
+      // Throws an error so the caller can display a useful message.
+      throw new Error(`Could not load base stats for ${failedRequests} Pokémon.`);
+    }
+  })();
+
+  // Returns the shared loading task to the caller.
+  return baseStatsLoadingPromise;
+}
+
 // Sorts the current result set using the selected sorting option.
 // Declares a reusable function for this part of the application.
 function sortResults() {
-  // Defines or stores a value used by the application.
+  // Reads the selected sorting rule from the dropdown.
   const sort = sortFilter.value;
-  // Performs the next step in the current operation.
-  filteredPokemon.sort((a, b) => {
-    // Checks a condition before continuing.
-    if (sort === "id-desc") return b.id - a.id;
-    // Checks a condition before continuing.
-    if (sort === "name-asc") return a.name.localeCompare(b.name);
-    // Checks a condition before continuing.
-    if (sort === "name-desc") return b.name.localeCompare(a.name);
-    // Returns the calculated or prepared result to the caller.
-    return a.id - b.id;
+
+  // Checks whether the selected rule sorts by one of the six base stats.
+  const statMatch = sort.match(/^stat-(.+)-(asc|desc)$/);
+
+  // Sorts by the selected base stat when a stat option is active.
+  if (statMatch) {
+    // Converts the dropdown's stat key into the matching PokéAPI stat name.
+    const statName = statMatch[1].replace('special-', 'special-');
+
+    // Determines whether the selected order is ascending or descending.
+    const direction = statMatch[2] === "desc" ? -1 : 1;
+
+    // Compares the selected stat and uses the Pokédex number to break ties.
+    filteredPokemon.sort((a, b) => {
+      // Reads each Pokémon's selected base stat, using zero only as a safe fallback.
+      const aStat = a.baseStats?.[statName] ?? 0;
+      const bStat = b.baseStats?.[statName] ?? 0;
+
+      // Applies the requested direction and keeps ties in Pokédex order.
+      return (aStat - bStat) * direction || a.id - b.id;
     });
+
+    // Stops here because the base-stat sort is complete.
+    return;
+  }
+
+  // Applies the existing ID and name sorting options.
+  filteredPokemon.sort((a, b) => {
+    // Sorts Pokémon by number from highest to lowest.
+    if (sort === "id-desc") return b.id - a.id;
+
+    // Sorts Pokémon alphabetically from A to Z.
+    if (sort === "name-asc") return a.name.localeCompare(b.name);
+
+    // Sorts Pokémon alphabetically from Z to A.
+    if (sort === "name-desc") return b.name.localeCompare(a.name);
+
+    // Uses Pokédex number from lowest to highest as the default order.
+    return a.id - b.id;
+  });
 }
 // Loads and renders the Pokémon for the current page.
 // Declares an asynchronous operation that may wait for API data.
@@ -323,15 +419,45 @@ searchInput.addEventListener("input", handleSearch);
 typeFilter.addEventListener("change", applyTypeFilter);
 // Reorders the current results when the sorting option changes.
 // Registers an event handler for the related user interaction.
-sortFilter.addEventListener("change", () => {
+sortFilter.addEventListener("change", async () => {
+  // Checks whether the newly selected sorting rule requires base-stat data.
+  const isStatSort = sortFilter.value.startsWith("stat-");
+
+  // Loads the full stat dataset before applying a base-stat ranking.
+  if (isStatSort) {
+    // Displays an explanation while the additional Pokémon data is retrieved.
+    showStatus("Preparing base-stat rankings...");
+
+    // Starts a protected block so API failures can be shown to the visitor.
+    try {
+      // Ensures every Pokémon has its base stats before ranking the full result set.
+      await ensureBaseStatsLoaded();
+    // Handles failed base-stat requests without breaking the rest of the Pokédex.
+    } catch (error) {
+      // Clears the failed task so the visitor can retry the stat download.
+      baseStatsLoadingPromise = null;
+
+      // Resets the dropdown to the default sort if the stat dataset could not be completed.
+      sortFilter.value = "id-asc";
+
+      // Displays a clear message explaining that the stat ranking is unavailable.
+      showStatus("Could not load all base stats. Please try selecting the stat sort again.");
+
+      // Logs technical details for debugging.
+      console.error(error);
+
+      // Stops this event handler because accurate stat sorting is not possible.
+      return;
+    }
+  }
+
   // Applies the selected sorting rule to the filtered Pokémon.
-  // Performs the next step in the current operation.
   sortResults();
+
   // Resets pagination so the sorted results start on page one.
-  // Performs the next step in the current operation.
   currentPage = 1;
+
   // Refreshes the card grid with the new order.
-  // Performs the next step in the current operation.
   renderPage();
 });
 // Supports the slash keyboard shortcut to focus the search box.
