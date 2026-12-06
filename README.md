@@ -10,6 +10,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Sort by number or name.
 - Pagination (24 Pokémon per page).
 - Individual detail page for every Pokémon.
+- Game appearance page for finding Pokémon recorded in a selected game version.
 - Detail data includes types, base stats, abilities, moves, forms, sprites, cries, game appearances, held items, species data, breeding information, and evolution family.
 - Responsive layout powered by Bootstrap 5.3.9 grid utilities and custom CSS.
 - Monochrome black-and-white palette across listing and detail pages.
@@ -25,11 +26,13 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 pokedex-js/
 ├── index.html
 ├── details.html
+├── games.html
 ├── css/
 │   └── styles.css
 ├── js/
 │   ├── app.js
-│   └── details.js
+│   ├── details.js
+│   └── games.js
 └── README.md
 ```
 
@@ -56,6 +59,8 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | `GET /pokemon/{id-or-name}` | Loads Pokémon details. |
 | `GET /type` | Loads available Pokémon types. |
 | `GET /type/{type}` | Gets Pokémon belonging to a selected type. |
+| `GET /version` | Loads available Pokémon game versions. |
+| `GET /pokemon/{id-or-name}` | Reads version-specific game appearance indices. |
 | `GET /pokemon-species/{id-or-name}` | Loads species, flavor text, breeding, and classification data. |
 | `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |
 
