@@ -251,7 +251,7 @@ body { background:#f5f5f5; color:#080808; }
 /* Keeps the footer logo white. */
 .footer-brand .brand-mark { color:#fff; }
 /* Styles the footer brand accent. */
-.footer-brand > span:last-child { margin-left:-9px; color:#aaa; }
+.footer-brand > span:last-child { color:#fff; }
 /* Styles the footer introduction paragraph. */
 .footer-brand-block p { max-width:410px; margin-top:18px; color:#aaa; font-size:.9rem; line-height:1.8; }
 /* Styles footer column headings. */
@@ -280,6 +280,20 @@ body { background:#f5f5f5; color:#080808; }
 .site-header .main-nav { color:#d8d8d8; }
 /* Highlights active and hovered navigation links without introducing color. */
 .site-header .main-nav a.active, .site-header .main-nav a:hover { color:#fff; text-decoration:underline; text-underline-offset:5px; }
+
+/* Uses the Poké Ball artwork as the shared site and footer logo mark. */
+.site-header .brand-mark,
+.footer-brand .brand-mark { display: block; flex: 0 0 34px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; object-fit: contain; }
+/* Keeps the two parts of the Pokédex wordmark joined without an inserted space. */
+.brand-wordmark { white-space: nowrap; }
+.brand-wordmark .brand-accent { color: #ffca28; }
+.footer-wordmark { white-space: nowrap; }
+/* Adds Pokémon-inspired red and yellow states to the header navigation. */
+.site-header .main-nav a { padding: 8px 13px; border-radius: 999px; transition: color .18s ease, background-color .18s ease, transform .18s ease; text-decoration: none; }
+.site-header .main-nav a.active { color: #fff; background: #e53935; text-decoration: none; }
+.site-header .main-nav a:hover,
+.site-header .main-nav a:focus-visible { color: #171717; background: #ffca28; text-decoration: none; transform: translateY(-1px); }
+.site-header .main-nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Gives the game search controls a balanced layout on the dedicated game page. */
 .game-toolbar { grid-template-columns: minmax(220px, 320px) minmax(280px, 1fr); }
