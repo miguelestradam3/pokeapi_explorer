@@ -105,7 +105,7 @@ async function loadPokemonIndex() {
   // Performs the next step in the current operation.
   resultCount.textContent = allPokemon.length.toLocaleString();
   // Performs the next step in the current operation.
-  renderPage();
+  await renderPage();
 }
 // Returns the detailed Pokémon record, using the local cache when possible.
 // Declares an asynchronous operation that may wait for API data.
@@ -487,7 +487,10 @@ async function initializeApp() {
     showStatus("Could not connect to PokéAPI. Refresh the page to try again.");
     // Performs the next step in the current operation.
     console.error(error);
-    }
+  } finally {
+    // Lets the shared loading screen clear after the listing is ready or its error is shown.
+    window.dispatchEvent(new Event("page-data-ready"));
+  }
 }
 // Initializes the home page.
 // Performs the next step in the current operation.

@@ -78,7 +78,7 @@ function applySearch() {
 }
 
 // Renders the current result page and its pagination state.
-function renderPage() {
+async function renderPage() {
   const totalPages = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
   const start = (currentPage - 1) * PAGE_SIZE;
@@ -93,13 +93,14 @@ function renderPage() {
     return;
   }
   showStatus("Loading Pokémon...");
-  Promise.all(pageItems.map(getPokemon)).then(records => {
+  try {
+    const records = await Promise.all(pageItems.map(getPokemon));
     pokemonGrid.innerHTML = records.map(createPokemonCard).join("");
     showStatus("", false);
-  }).catch(error => {
+  } catch (error) {
     showStatus("Unable to load these Pokémon. Check your connection and try again.");
     console.error(error);
-  });
+  }
 }
 
 // Loads Pokémon records with a bounded number of concurrent API requests.
@@ -111,6 +112,7 @@ async function loadVersion(version) {
   resultCount.textContent = "…";
   gameTitle.textContent = titleCase(version);
   showStatus(`Checking Pokémon game data for ${titleCase(version)}...`);
+  window.showPageLoader(`Finding Pokémon in ${titleCase(version)}...`);
   try {
     const found = [];
     let cursor = 0;
@@ -131,13 +133,16 @@ async function loadVersion(version) {
     gameSearch.value = "";
     filteredPokemon = [...gamePokemon];
     currentPage = 1;
-    renderPage();
+    await renderPage();
   } catch (error) {
     if (sequence !== loadSequence) return;
     showStatus("Could not check the game data. Please select the version again to retry.");
     console.error(error);
   } finally {
-    if (sequence === loadSequence) gameSelect.disabled = false;
+    if (sequence === loadSequence) {
+      gameSelect.disabled = false;
+      window.hidePageLoader();
+    }
   }
 }
 
@@ -161,6 +166,9 @@ async function initializePage() {
   } catch (error) {
     showStatus("Could not connect to PokéAPI. Refresh the page to try again.");
     console.error(error);
+  } finally {
+    // Clears the shared loading screen once versions and the Pokémon index are ready.
+    window.dispatchEvent(new Event("page-data-ready"));
   }
 }
 

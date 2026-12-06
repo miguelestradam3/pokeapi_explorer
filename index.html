@@ -44,7 +44,11 @@
   <!-- Loads the home-page JavaScript after HTML parsing. -->
  </head>
  <!-- Ends the document metadata. -->
- <body>
+ <body class="page-loading page-index" data-loading-mode="data">
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading Pokédex">
+   <img src="assets/pokeball.svg" alt="" class="page-loader-icon">
+   <p>Loading Pok&eacute;mon...</p>
+  </div>
   <!-- Starts the visible page content. -->
   <header class="site-header">
    <!-- Creates the top navigation area. -->

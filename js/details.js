@@ -143,6 +143,8 @@ async function initializeDetails() {
   if (!pokemonIdentifier) {
     // Performs the next step in the current operation.
     detailStatus.textContent = "No Pokémon was selected. Return to the Pokédex and choose a Pokémon.";
+    // Clears the shared loading screen after showing the missing-selection message.
+    window.dispatchEvent(new Event("page-data-ready"));
     // Returns the calculated or prepared result to the caller.
     return;
     }
@@ -166,7 +168,10 @@ async function initializeDetails() {
     detailStatus.textContent = "Unable to load this Pokémon. Check the name or number and try again.";
     // Performs the next step in the current operation.
     console.error(error);
-    }
+  } finally {
+    // Clears the shared loading screen after details load or an error message is shown.
+    window.dispatchEvent(new Event("page-data-ready"));
+  }
 }
 // Starts loading the selected Pokémon when the detail page opens.
 // Performs the next step in the current operation.

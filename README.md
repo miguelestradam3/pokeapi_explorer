@@ -13,6 +13,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Game appearance page for finding Pokémon recorded in a selected game version.
 - Responsive sticky navigation with a mobile dropdown menu.
 - Poké Ball browser icons, mobile home-screen icon, and web app manifest.
+- A Poké Ball loading screen shown until each page's initial content is ready.
 - Detail data includes types, base stats, abilities, moves, forms, sprites, cries, game appearances, held items, species data, breeding information, and evolution family.
 - Responsive layout powered by Bootstrap 5.3.9 grid utilities and custom CSS.
 - Monochrome black-and-white palette across listing and detail pages.

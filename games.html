@@ -26,7 +26,11 @@
   <script defer src="js/games.js"></script>
   <script defer src="js/navigation.js"></script>
 </head>
-<body>
+<body class="page-loading page-games" data-loading-mode="data">
+  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading game data">
+    <img src="assets/pokeball.svg" alt="" class="page-loader-icon">
+    <p>Loading game data...</p>
+  </div>
   <header class="site-header">
     <a aria-label="Pokédex home" class="brand" href="index.html"><span class="brand-mark">◉</span><span>Poké<span class="brand-accent">dex</span></span></a>
     <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button"><span></span><span></span><span></span></button>
