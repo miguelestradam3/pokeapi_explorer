@@ -11,6 +11,8 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Pagination (24 Pokémon per page).
 - Individual detail page for every Pokémon.
 - Game appearance page for finding Pokémon recorded in a selected game version.
+- Responsive sticky navigation with a mobile dropdown menu.
+- Poké Ball browser icons, mobile home-screen icon, and web app manifest.
 - Detail data includes types, base stats, abilities, moves, forms, sprites, cries, game appearances, held items, species data, breeding information, and evolution family.
 - Responsive layout powered by Bootstrap 5.3.9 grid utilities and custom CSS.
 - Monochrome black-and-white palette across listing and detail pages.
@@ -27,11 +29,20 @@ pokedex-js/
 ├── index.html
 ├── details.html
 ├── games.html
+├── about.html
+├── site.webmanifest
+├── assets/
+│   ├── pokeball.svg
+│   ├── pokeball-32.png
+│   ├── pokeball-192.png
+│   ├── pokeball-512.png
+│   └── apple-touch-icon.png
 ├── css/
 │   └── styles.css
 ├── js/
 │   ├── app.js
 │   ├── details.js
+│   ├── navigation.js
 │   └── games.js
 └── README.md
 ```

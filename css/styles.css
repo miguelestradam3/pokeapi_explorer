@@ -290,6 +290,44 @@ body { background:#f5f5f5; color:#080808; }
   .game-toolbar { grid-template-columns: 1fr; }
 }
 
+/* Keeps the About page hero aligned with the shared site layout. */
+.about-hero { min-height: 280px; }
+/* Adds a readable content column for the project and source credits. */
+.about-content { max-width: 820px; margin: 54px auto 0; }
+/* Styles the About page heading and explanatory copy. */
+.about-content h2 { margin-bottom: 14px; font-size: 1.8rem; font-weight: 900; }
+.about-content > p:not(.eyebrow) { color: #555b70; line-height: 1.8; }
+/* Groups the API attribution and direct source links in a visible card. */
+.about-credit-card { display: grid; grid-template-columns: 74px 1fr; gap: 22px; margin: 28px 0; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: var(--white); box-shadow: 0 5px 18px rgba(32,36,58,.04); }
+.about-credit-mark { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 16px; color: white; background: #111; font-size: 1.1rem; font-weight: 900; }
+.about-credit-card h3 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 900; }
+.about-credit-card p { margin-bottom: 16px; color: var(--muted); line-height: 1.7; }
+.about-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.about-links .details-button { width: auto; min-width: 185px; margin-top: 0; }
+.about-note { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .88rem; }
+/* Stacks the source card neatly on narrow screens. */
+@media (max-width: 575.98px) {
+  .about-content { margin-top: 38px; }
+  .about-credit-card { grid-template-columns: 1fr; padding: 20px; }
+  .about-links { flex-direction: column; }
+  .about-links .details-button { width: 100%; }
+}
+
+/* Keeps the shared header visible while visitors scroll through every page. */
+.site-header { position: sticky; top: 0; z-index: 1000; }
+/* Hides the phone menu button on desktop layouts. */
+.nav-toggle { display: none; }
+/* Turns the main navigation into an anchored dropdown on phone-sized screens. */
+@media (max-width: 700px) {
+  .site-header { position: sticky; height: 65px; padding: 0 5%; }
+  .nav-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 10px; border: 1px solid #555; border-radius: 8px; color: #fff; background: #111; cursor: pointer; }
+  .nav-toggle span { display: block; width: 100%; height: 2px; border-radius: 2px; background: currentColor; }
+  .nav-toggle:focus-visible { outline: 3px solid #aaa; outline-offset: 2px; }
+  .main-nav { position: absolute; top: 100%; right: 0; left: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 8px 5% 14px; border-bottom: 1px solid #333; background: #050505; box-shadow: 0 12px 20px rgba(0,0,0,.2); font-size: .95rem; }
+  .main-nav.is-open { display: flex; }
+  .main-nav a { padding: 12px 6px; }
+}
+
 /* Restores the original full-color Pokémon artwork in cards, hero, detail panels, sprites, and footer. */
 .card-art img, .hero-pokemon, .detail-art img, .sprite-tile img, .footer-gallery img { filter:none !important; }
 /* Keeps footer artwork at full color and full opacity. */

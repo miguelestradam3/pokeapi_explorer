@@ -9,6 +9,20 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <!-- Makes the layout responsive on mobile devices. -->
   <meta content="Detailed Pok&eacute;mon profile with stats, abilities, moves, sprites, and species information." name="description"/>
+  <meta content="#050505" name="theme-color"/>
+  <meta content="Pokédex Explorer" property="og:site_name"/>
+  <meta content="summary" name="twitter:card"/>
+  <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <meta content="Pokémon Details | Pokédex" property="og:title"/>
+  <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." property="og:description"/>
+  <meta content="website" property="og:type"/>
+  <meta content="Pokémon Details | Pokédex" name="twitter:title"/>
+  <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." name="twitter:description"/>
+  <link href="assets/pokeball.svg" rel="icon" type="image/svg+xml"/>
+  <link href="assets/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+  <link href="assets/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+  <link href="site.webmanifest" rel="manifest"/>
   <!-- Describes the page content. -->
   <title>
    Pok&eacute;mon Details | Pok&eacute;dex
@@ -26,6 +40,7 @@
   <!-- Loads the application's styles. -->
   <script defer="" src="js/details.js">
   </script>
+  <script defer="" src="js/navigation.js"></script>
   <!-- Loads the detail-page JavaScript after HTML parsing. -->
  </head>
  <!-- Ends the document metadata. -->
@@ -45,12 +60,18 @@
     </span>
    </a>
    <!-- Displays the brand and home link. -->
-   <nav aria-label="Main navigation" class="main-nav">
+   <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+    <span></span><span></span><span></span>
+   </button>
+   <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
     <a href="index.html">
      Pok&eacute;mon
     </a>
     <a href="games.html">
      By game
+    </a>
+    <a href="about.html">
+     About
     </a>
     <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
      API Docs &nearrow;
@@ -129,6 +150,9 @@
      </a>
      <a href="index.html#pokemonExplorer">
       Browse Pok&eacute;mon
+     </a>
+     <a href="about.html">
+      About &amp; credits
      </a>
      <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
       API documentation &nearrow;
