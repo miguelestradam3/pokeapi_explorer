@@ -11,6 +11,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Pagination (24 Pokémon per page).
 - Individual detail page for every Pokémon.
 - Game appearance page for finding Pokémon recorded in a selected game version.
+- Evolutions page listing Pokémon that can evolve, including their next forms.
 - Responsive sticky navigation with a mobile dropdown menu.
 - Poké Ball browser icons, mobile home-screen icon, and web app manifest.
 - A Poké Ball loading screen shown until each page's initial content is ready.
@@ -30,21 +31,24 @@ pokedex-js/
 ├── index.html
 ├── details.html
 ├── games.html
+├── evolutions.html
 ├── about.html
 ├── site.webmanifest
 ├── assets/
-│   ├── pokeball.svg
-│   ├── pokeball-32.png
-│   ├── pokeball-192.png
-│   ├── pokeball-512.png
-│   └── apple-touch-icon.png
-├── css/
-│   └── styles.css
-├── js/
-│   ├── app.js
-│   ├── details.js
-│   ├── navigation.js
-│   └── games.js
+│   ├── css/
+│   │   └── styles.css
+│   ├── img/
+│   │   ├── pokeball.svg
+│   │   ├── pokeball-32.png
+│   │   ├── pokeball-192.png
+│   │   ├── pokeball-512.png
+│   │   └── apple-touch-icon.png
+│   └── js/
+│       ├── app.js
+│       ├── details.js
+│       ├── evolutions.js
+│       ├── games.js
+│       └── navigation.js
 └── README.md
 ```
 
@@ -75,6 +79,7 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | `GET /pokemon/{id-or-name}` | Reads version-specific game appearance indices. |
 | `GET /pokemon-species/{id-or-name}` | Loads species, flavor text, breeding, and classification data. |
 | `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |
+| `GET /evolution-chain` | Lists available evolution chains for the evolutions page. |
 
 Base URL: `https://pokeapi.co/api/v2/`
 

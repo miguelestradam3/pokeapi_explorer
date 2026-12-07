@@ -262,6 +262,7 @@ body { background:#f5f5f5; color:#080808; }
 .footer-column a:hover { color:#fff; text-decoration:underline; }
 /* Separates the footer credits from its content. */
 .footer-bottom { display:flex; justify-content:space-between; gap:20px; padding-top:20px; padding-bottom:22px; border-top:1px solid #292929; color:#777; font-size:.75rem; }
+.footer-bottom a { color:#ddd; text-decoration:underline; text-underline-offset:2px; }
 /* Adapts the hero and footer to tablet widths. */
 @media(max-width:900px) { .hero-artwork{right:-7%;width:53%;} .footer-content{gap:30px;} }
 /* Adapts the hero, footer, and details to phone widths. */
@@ -359,12 +360,23 @@ body.page-loading { overflow: hidden; }
 .page-index .details-button,
 .page-index .hero-button,
 .page-index .nav-toggle,
+.page-evolutions .button,
+.page-evolutions .details-button,
+.page-evolutions .hero-button,
+.page-evolutions .nav-toggle,
 .page-games .button,
 .page-games .details-button,
 .page-games .hero-button,
 .page-games .nav-toggle {
   border-radius: 999px;
 }
+
+/* Distinguishes the next forms shown on evolution result cards. */
+.evolution-card { display: flex; flex-direction: column; }
+.evolution-label { margin: 2px 0 7px; color: var(--muted); font-size: .72rem; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.evolution-stages { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin-bottom: 16px; }
+.evolution-stage { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; color: #242424; background: #ffdc78; font-size: .68rem; font-weight: 900; }
+.evolution-card .details-button { margin-top: auto; }
 
 /* Restores the original full-color Pokémon artwork in cards, hero, detail panels, sprites, and footer. */
 .card-art img, .hero-pokemon, .detail-art img, .sprite-tile img, .footer-gallery img { filter:none !important; }
