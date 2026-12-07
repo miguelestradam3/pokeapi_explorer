@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="Browse Legendary and Mythical Pokémon from the Pokédex API." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="Legendary & Mythical Pokémon | Pokédex" property="og:title"/>
+    <meta content="Find Legendary and Mythical Pokémon with search and category filters." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="summary" name="twitter:card"/>
+    <meta content="Legendary & Mythical Pokémon | Pokédex" name="twitter:title"/>
+    <meta content="Find Legendary and Mythical Pokémon with search and category filters." name="twitter:description"/>
+    <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+    <meta content="yes" name="apple-mobile-web-app-capable"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <title>
+      Legendary & Mythical Pokémon | Pokédex
+    </title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <script defer="" src="assets/js/legendary.js">
+    </script>
+    <script defer="" src="assets/js/navigation.js">
+    </script>
+  </head>
+  <body class="page-loading page-special" data-loading-mode="data">
+    <div aria-label="Loading Legendary and Mythical Pokémon" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>
+        Loading Pokémon...
+      </p>
+    </div>
+    <header class="site-header" id="top">
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">
+          Poké
+          <span class="brand-accent">
+            dex
+          </span>
+        </span>
+      </a>
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a href="index.html">
+          Pokémon
+        </a>
+        <a href="games.html">
+          By game
+        </a>
+        <a href="evolutions.html">
+          Evolutions
+        </a>
+        <a aria-current="page" class="active" href="legendary.html">
+          Legendary & Mythical
+        </a>
+        <a href="about.html">
+          About
+        </a>
+        <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+          API Docs ↗
+        </a>
+      </nav>
+    </header>
+    <main class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            RARE & REMARKABLE
+          </p>
+          <h1>
+            Legends of
+            <br/>
+            <span>
+              the Pokédex.
+            </span>
+          </h1>
+          <p class="hero-description">
+            Explore Legendary and Mythical Pokémon, identified by their species data in PokéAPI.
+          </p>
+          <a class="hero-button" href="#specialExplorer">
+            Explore Pokémon
+            <span aria-hidden="true">
+              ↓
+            </span>
+          </a>
+        </div>
+        <div aria-hidden="true" class="hero-artwork">
+          <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-three" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png"/>
+          <span class="hero-orbit hero-orbit-one">
+          </span>
+          <span class="hero-orbit hero-orbit-two">
+          </span>
+        </div>
+        <span aria-hidden="true" class="hero-watermark">
+          LEGENDS
+        </span>
+      </section>
+      <section aria-label="Search Legendary and Mythical Pokémon" class="toolbar special-toolbar" id="specialExplorer">
+        <label class="search-box">
+          <span aria-hidden="true">
+            ⌕
+          </span>
+          <input autocomplete="off" disabled="" id="specialSearch" placeholder="Search by Pokémon name or number..." type="search"/>
+        </label>
+        <label class="filter-control">
+          <span>
+            Category
+          </span>
+          <select disabled="" id="categoryFilter">
+            <option value="all">
+              Legendary & Mythical
+            </option>
+            <option value="legendary">
+              Legendary
+            </option>
+            <option value="mythical">
+              Mythical
+            </option>
+          </select>
+        </label>
+      </section>
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">
+            RARE POKÉMON
+          </p>
+          <h2>
+            <span id="categoryHeading">
+              Legendary & Mythical
+            </span>
+            <span class="count-pill" id="resultCount">
+              —
+            </span>
+          </h2>
+        </div>
+        <p class="page-label" id="pageLabel">
+        </p>
+      </div>
+      <div class="status-message" id="statusMessage" role="status">
+        Loading species data...
+      </div>
+      <section aria-label="Legendary and Mythical Pokémon results" class="pokemon-grid" id="pokemonGrid">
+      </section>
+      <div class="pagination">
+        <button class="button button-secondary" disabled="" id="prevButton">
+          ← Previous
+        </button>
+        <button class="button button-primary" disabled="" id="nextButton">
+          Next →
+        </button>
+      </div>
+      <p class="api-credit">
+        Classification data provided by
+        <a href="https://pokeapi.co/api/v2/pokemon-species/" rel="noopener" target="_blank">
+          PokéAPI
+        </a>
+        .
+      </p>
+    </main>
+    <footer class="pokemon-footer">
+      <div class="footer-content container">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="index.html">
+            <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+            <span class="footer-wordmark">
+              Pokédex
+            </span>
+          </a>
+          <p>
+            A fan-made Pokédex experience for curious trainers.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Explore
+          </h3>
+          <a href="index.html">
+            Pokémon database
+          </a>
+          <a href="games.html">
+            Pokémon by game
+          </a>
+          <a href="evolutions.html">
+            Pokémon that evolve
+          </a>
+          <a href="legendary.html">
+            Legendary & Mythical
+          </a>
+          <a href="about.html">
+            About & credits
+          </a>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Resources
+          </h3>
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI v2 ↗
+          </a>
+          <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+            API documentation ↗
+          </a>
+          <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+            Pokémon sprites ↗
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom container">
+        <span>
+          Pokédex Explorer · Built with HTML, CSS & JavaScript
+        </span>
+        <span>
+          Pokémon names and artwork belong to their respective owners.
+        </span>
+        <span>
+          Data provided by
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI
+          </a>
+          .
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>

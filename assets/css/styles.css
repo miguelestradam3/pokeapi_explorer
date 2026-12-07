@@ -277,6 +277,11 @@ body { background:#f5f5f5; color:#080808; }
 .social-github:hover, .social-github:focus-visible { border-color: #6e7681; background: #24292f; }
 .social-linkedin:hover, .social-linkedin:focus-visible { border-color: #0a66c2; background: #0a66c2; }
 .social-credly:hover, .social-credly:focus-visible { border-color: #e69b22; background: #a85b00; }
+/* Fits the expanded desktop navigation while keeping labels readable. */
+@media (min-width: 701px) and (max-width: 1040px) {
+  .main-nav { gap: 5px; font-size: .78rem; }
+  .site-header .main-nav a { padding: 7px 8px; }
+}
 /* Adapts the hero and footer to tablet widths. */
 @media(max-width:900px) { .hero-artwork{right:-7%;width:53%;} .footer-content{gap:30px;} }
 /* Adapts the hero, footer, and details to phone widths. */
@@ -403,6 +408,10 @@ html { scroll-behavior: smooth; }
 .page-evolutions .details-button,
 .page-evolutions .hero-button,
 .page-evolutions .nav-toggle,
+.page-special .button,
+.page-special .details-button,
+.page-special .hero-button,
+.page-special .nav-toggle,
 .page-games .button,
 .page-games .details-button,
 .page-games .hero-button,
@@ -416,6 +425,15 @@ html { scroll-behavior: smooth; }
 .evolution-stages { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; margin-bottom: 16px; }
 .evolution-stage { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; color: #242424; background: #ffdc78; font-size: .68rem; font-weight: 900; }
 .evolution-card .details-button { margin-top: auto; }
+
+/* Styles the category filter and badges on the Legendary and Mythical page. */
+.special-toolbar { grid-template-columns: minmax(260px, 1fr) 250px; }
+.special-pokemon-card { display: flex; flex-direction: column; }
+.special-category { align-self: flex-start; margin: 0 0 9px; padding: 4px 11px; border-radius: 999px; color: #242424; background: #ffdc78; font-size: .68rem; font-weight: 900; text-transform: capitalize; }
+.special-category.mythical { color: #fff; background: #7164df; }
+.special-pokemon-card .type-list { margin-bottom: 16px; }
+.special-pokemon-card .details-button { margin-top: auto; }
+@media (max-width: 620px) { .special-toolbar { grid-template-columns: 1fr; } }
 
 /* Restores the original full-color Pokémon artwork in cards, hero, detail panels, sprites, and footer. */
 .card-art img, .hero-pokemon, .detail-art img, .sprite-tile img, .footer-gallery img { filter:none !important; }

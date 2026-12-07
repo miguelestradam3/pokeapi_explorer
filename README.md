@@ -13,6 +13,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Individual detail page for every Pokémon.
 - Game appearance page for finding Pokémon recorded in a selected game version.
 - Evolutions page listing Pokémon that can evolve, including their next forms.
+- Legendary & Mythical page with live species classification, category filtering, and search.
 - About page with the complete, live PokéAPI game-version catalog.
 - Responsive sticky navigation with a mobile dropdown menu.
 - Poké Ball browser icons, mobile home-screen icon, and web app manifest.
@@ -35,6 +36,7 @@ pokedex-js/
 ├── details.html
 ├── games.html
 ├── evolutions.html
+├── legendary.html
 ├── about.html
 ├── site.webmanifest
 ├── assets/
@@ -52,6 +54,7 @@ pokedex-js/
 │       ├── details.js
 │       ├── evolutions.js
 │       ├── games.js
+│       ├── legendary.js
 │       └── navigation.js
 └── README.md
 ```
@@ -82,9 +85,10 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | `GET /version` | Loads available Pokémon game versions. |
 | `GET /version?limit=1000&offset=0` | Lists all game versions shown on the About page. |
 | `GET /pokemon/{id-or-name}` | Reads version-specific game appearance indices. |
-| `GET /pokemon-species/{id-or-name}` | Loads species, flavor text, breeding, and classification data. |
+| `GET /pokemon-species/{id-or-name}` | Loads species details, breeding data, and Legendary/Mythical classifications. |
 | `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |
 | `GET /evolution-chain` | Lists available evolution chains for the evolutions page. |
+| `GET /pokemon-species?limit=2000&offset=0` | Loads species names for the Legendary & Mythical page. |
 
 Base URL: `https://pokeapi.co/api/v2/`
 
