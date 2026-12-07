@@ -320,10 +320,26 @@ body { background:#f5f5f5; color:#080808; }
 .about-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .about-links .details-button { width: auto; min-width: 185px; margin-top: 0; }
 .about-note { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font-size: .88rem; }
+/* Presents the live PokéAPI game catalog as a browsable group of version links. */
+.about-games { margin: 42px 0 30px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 5px 18px rgba(32,36,58,.04); }
+.about-games-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.about-games-heading h2 { margin: 0; }
+.about-games-mascot { flex: 0 0 88px; width: 88px; height: 88px; object-fit: contain; image-rendering: pixelated; animation: about-mascot-bob 1.8s ease-in-out infinite; }
+.about-games-intro { margin: 8px 0 18px; color: var(--muted); line-height: 1.7; }
+.about-games-status { margin-bottom: 12px; color: var(--muted); font-size: .85rem; font-weight: 800; }
+.game-version-list { display: flex; flex-wrap: wrap; gap: 9px; }
+.game-version-chip { display: inline-flex; align-items: center; min-height: 38px; padding: 7px 14px; border: 1px solid #e5e6ed; border-radius: 999px; color: #303449; background: #f5f6fb; font-size: .82rem; font-weight: 900; transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.game-version-chip:hover, .game-version-chip:focus-visible { border-color: #e53935; color: #fff; background: #e53935; transform: translateY(-2px); }
+.game-version-chip:focus-visible { outline: 3px solid #ffca28; outline-offset: 2px; }
+@keyframes about-mascot-bob { 50% { transform: translateY(-7px); } }
+@media (prefers-reduced-motion: reduce) { .about-games-mascot { animation: none; } .game-version-chip { transition: none; } }
 /* Stacks the source card neatly on narrow screens. */
 @media (max-width: 575.98px) {
   .about-content { margin-top: 38px; }
   .about-credit-card { grid-template-columns: 1fr; padding: 20px; }
+  .about-games { padding: 19px; }
+  .about-games-mascot { flex-basis: 66px; width: 66px; height: 66px; }
+  .about-games-heading h2 { font-size: 1.45rem; }
   .about-links { flex-direction: column; }
   .about-links .details-button { width: 100%; }
 }

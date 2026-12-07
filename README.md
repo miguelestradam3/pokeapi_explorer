@@ -9,9 +9,11 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Filter by Pokémon type using the API's type endpoint.
 - Sort by number or name.
 - Pagination (24 Pokémon per page).
+- Shareable listing URLs preserve pagination and active search/filter settings.
 - Individual detail page for every Pokémon.
 - Game appearance page for finding Pokémon recorded in a selected game version.
 - Evolutions page listing Pokémon that can evolve, including their next forms.
+- About page with the complete, live PokéAPI game-version catalog.
 - Responsive sticky navigation with a mobile dropdown menu.
 - Poké Ball browser icons, mobile home-screen icon, and web app manifest.
 - A Poké Ball loading screen shown until each page's initial content is ready.
@@ -23,6 +25,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - API responses are cached in memory on the home page to avoid repeat requests.
 - Source code is formatted with consistent indentation and explanatory comments for the code statements and logical sections.
 - Every Pokémon card has a dedicated **View details** button; the artwork itself is not a navigation link.
+- Pokémon detail links remember the originating listing page and return visitors to its results section.
 
 ## Project structure
 
@@ -45,6 +48,7 @@ pokedex-js/
 │   │   └── apple-touch-icon.png
 │   └── js/
 │       ├── app.js
+│       ├── about-games.js
 │       ├── details.js
 │       ├── evolutions.js
 │       ├── games.js
@@ -76,6 +80,7 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | `GET /type` | Loads available Pokémon types. |
 | `GET /type/{type}` | Gets Pokémon belonging to a selected type. |
 | `GET /version` | Loads available Pokémon game versions. |
+| `GET /version?limit=1000&offset=0` | Lists all game versions shown on the About page. |
 | `GET /pokemon/{id-or-name}` | Reads version-specific game appearance indices. |
 | `GET /pokemon-species/{id-or-name}` | Loads species, flavor text, breeding, and classification data. |
 | `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |

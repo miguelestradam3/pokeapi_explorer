@@ -48,6 +48,29 @@ const prevButton = document.getElementById("prevButton");
 // Gets the next-page button from the HTML document.
 // Defines or stores a value used by the application.
 const nextButton = document.getElementById("nextButton");
+// Saves the current listing filters and page in the URL so the view can be shared or restored.
+function updateListingUrl() {
+  const url = new URL(window.location.href);
+  const query = searchInput.value.trim();
+  if (query) url.searchParams.set("q", query);
+  else url.searchParams.delete("q");
+  if (typeFilter.value) url.searchParams.set("type", typeFilter.value);
+  else url.searchParams.delete("type");
+  if (sortFilter.value && sortFilter.value !== "id-asc") url.searchParams.set("sort", sortFilter.value);
+  else url.searchParams.delete("sort");
+  if (currentPage > 1) url.searchParams.set("page", String(currentPage));
+  else url.searchParams.delete("page");
+  window.history.replaceState(null, "", url.href);
+}
+// Builds a details link that remembers this exact listing URL and result section.
+function createDetailsUrl(pokemonId) {
+  const returnUrl = new URL(window.location.href);
+  returnUrl.hash = "pokemonExplorer";
+  const detailsUrl = new URL("details.html", window.location.href);
+  detailsUrl.searchParams.set("id", pokemonId);
+  detailsUrl.searchParams.set("return", returnUrl.href);
+  return detailsUrl.href;
+}
 // Retrieves JSON data from an API URL and handles failed requests.
 // Declares an asynchronous operation that may wait for API data.
 async function fetchJSON(url) {
@@ -101,11 +124,8 @@ async function loadPokemonIndex() {
   // Performs the next step in the current operation.
   allPokemon = data.results.map(item => ({ name: item.name, url: item.url, id: Number(item.url.split("/").filter(Boolean).pop()) }));
   // Performs the next step in the current operation.
-  filteredPokemon = [...allPokemon];
   // Performs the next step in the current operation.
   resultCount.textContent = allPokemon.length.toLocaleString();
-  // Performs the next step in the current operation.
-  await renderPage();
 }
 // Returns the detailed Pokémon record, using the local cache when possible.
 // Declares an asynchronous operation that may wait for API data.
@@ -158,7 +178,7 @@ function createPokemonCard(pokemon) {
       <div class="type-list">${types}</div>
       <a
         class="details-button"
-        href="details.html?id=${pokemon.id}"
+        href="${createDetailsUrl(pokemon.id)}"
         aria-label="View ${pokemon.name} details"
       >
         View details <span aria-hidden="true">→</span>
@@ -284,6 +304,7 @@ async function renderPage() {
   const totalPages = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE));
   // Performs the next step in the current operation.
   currentPage = Math.min(currentPage, totalPages);
+  updateListingUrl();
   // Defines or stores a value used by the application.
   const start = (currentPage - 1) * PAGE_SIZE;
   // Defines or stores a value used by the application.
@@ -325,27 +346,30 @@ async function renderPage() {
 }
 // Filters the full Pokémon name index using the search input.
 // Declares a reusable function for this part of the application.
-function applySearch() {
+function applySearch({ preservePage = false, writeUrl = true } = {}) {
   // Defines or stores a value used by the application.
   const query = searchInput.value.trim().toLowerCase();
   // Performs the next step in the current operation.
   filteredPokemon = allPokemon.filter(pokemon => pokemon.name.includes(query) || String(pokemon.id) === query.replace(/^#/, ""));
   // Performs the next step in the current operation.
-  currentPage = 1;
+  if (!preservePage) currentPage = 1;
   // Performs the next step in the current operation.
   sortResults();
   // Performs the next step in the current operation.
-  renderPage();
+  if (writeUrl) updateListingUrl();
+  return renderPage();
 }
 // Filters Pokémon by type using the dedicated PokéAPI type endpoint.
 // Declares an asynchronous operation that may wait for API data.
-async function applyTypeFilter() {
+async function applyTypeFilter({ preservePage = false, writeUrl = true } = {}) {
   // Performs the next step in the current operation.
   selectedType = typeFilter.value;
+  if (!preservePage) currentPage = 1;
+  if (writeUrl) updateListingUrl();
   // Checks a condition before continuing.
   if (!selectedType) {
     // Performs the next step in the current operation.
-    applySearch();
+    await applySearch({ preservePage, writeUrl });
     // Returns the calculated or prepared result to the caller.
     return;
     }
@@ -364,11 +388,11 @@ async function applyTypeFilter() {
     // Performs the next step in the current operation.
     filteredPokemon = allPokemon.filter(pokemon => names.includes(pokemon.name) && (pokemon.name.includes(query) || String(pokemon.id) === query.replace(/^#/, "")));
     // Performs the next step in the current operation.
-    currentPage = 1;
+    if (!preservePage) currentPage = 1;
     // Performs the next step in the current operation.
     sortResults();
     // Performs the next step in the current operation.
-    renderPage();
+    await renderPage();
   // Performs the next step in the current operation.
   } catch (error) {
     // Performs the next step in the current operation.
@@ -481,6 +505,24 @@ async function initializeApp() {
   try {
     // Waits for the asynchronous operation to finish.
     await Promise.all([loadTypes(), loadPokemonIndex()]);
+    // Restores search, type, sorting, and pagination from a shared listing URL.
+    const params = new URLSearchParams(window.location.search);
+    searchInput.value = params.get("q") || "";
+    const requestedType = params.get("type") || "";
+    typeFilter.value = [...typeFilter.options].some(option => option.value === requestedType) ? requestedType : "";
+    selectedType = typeFilter.value;
+    const requestedSort = params.get("sort") || "id-asc";
+    sortFilter.value = [...sortFilter.options].some(option => option.value === requestedSort) ? requestedSort : "id-asc";
+    const requestedPage = Number(params.get("page"));
+    currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    if (sortFilter.value.startsWith("stat-")) await ensureBaseStatsLoaded();
+    if (selectedType) await applyTypeFilter({ preservePage: true, writeUrl: false });
+    else {
+      const query = searchInput.value.trim().toLowerCase();
+      filteredPokemon = allPokemon.filter(pokemon => pokemon.name.includes(query) || String(pokemon.id) === query.replace(/^#/, ""));
+      sortResults();
+      await renderPage();
+    }
   // Performs the next step in the current operation.
   } catch (error) {
     // Performs the next step in the current operation.

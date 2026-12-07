@@ -10,6 +10,21 @@ const pokemonDetail = document.getElementById("pokemonDetail");
 // Reads the Pokémon identifier or name from the page URL.
 // Defines or stores a value used by the application.
 const pokemonIdentifier = new URLSearchParams(window.location.search).get("id");
+// Restores the listing URL that opened this detail page when its back link is used.
+const returnUrlParameter = new URLSearchParams(window.location.search).get("return");
+const detailBackLink = document.querySelector(".back-link");
+if (returnUrlParameter) {
+  try {
+    const returnUrl = new URL(returnUrlParameter, window.location.href);
+    const allowedListingPaths = ["index.html", "games.html", "evolutions.html"].map(page => new URL(page, window.location.href).pathname);
+    if (returnUrl.origin === window.location.origin && allowedListingPaths.includes(returnUrl.pathname)) {
+      detailBackLink.href = returnUrl.href;
+      detailBackLink.textContent = "← Back to results";
+    }
+  } catch (error) {
+    // Keeps the normal Pokédex return link if the supplied return URL is invalid.
+  }
+}
 // Retrieves JSON data from an API URL and handles failed requests.
 // Declares an asynchronous operation that may wait for API data.
 async function fetchJSON(url) {

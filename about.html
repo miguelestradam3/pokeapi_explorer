@@ -23,12 +23,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <script defer src="assets/js/about-games.js"></script>
   <script defer src="assets/js/navigation.js"></script>
 </head>
-<body class="page-loading" data-loading-mode="static">
+<body class="page-loading" data-loading-mode="data">
   <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading page">
     <img src="assets/img/pokeball.svg" alt="" class="page-loader-icon">
-    <p>Loading page...</p>
+    <p>Loading game versions...</p>
   </div>
   <header class="site-header">
     <a aria-label="Pokédex home" class="brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"><span class="brand-wordmark">Poké<span class="brand-accent">dex</span></span></a>
@@ -70,6 +71,18 @@
           </div>
         </div>
       </div>
+      <section class="about-games" aria-labelledby="gameVersionsHeading">
+        <div class="about-games-heading">
+          <div>
+            <p class="eyebrow">FROM THE POKÉAPI VERSION LIST</p>
+            <h2 id="gameVersionsHeading">Games in the API <span class="count-pill" id="versionCount">…</span></h2>
+          </div>
+          <img class="about-games-mascot" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif" alt="Animated Pikachu game sprite" width="80" height="80">
+        </div>
+        <p class="about-games-intro">These are the game versions currently returned by PokéAPI. Select a title to open its API record.</p>
+        <div class="about-games-status" id="versionStatus" role="status" aria-live="polite">Loading versions from PokéAPI...</div>
+        <div class="game-version-list" id="gameVersionList" aria-label="Pokémon games included in PokéAPI"></div>
+      </section>
       <p class="about-note">Pokémon names and artwork are the property of their respective owners. This is a fan-made project and is not affiliated with or endorsed by the Pokémon Company.</p>
     </section>
     <p class="api-credit">Data source: <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI v2</a></p>

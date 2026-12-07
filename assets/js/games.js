@@ -11,7 +11,9 @@ let gamePokemon = [];
 // Stores Pokémon visible after the optional search filter.
 let filteredPokemon = [];
 // Tracks the current result page.
-let currentPage = 1;
+const initialGameParams = new URLSearchParams(window.location.search);
+const initialGamePage = Number(initialGameParams.get("page"));
+let currentPage = Number.isInteger(initialGamePage) && initialGamePage > 0 ? initialGamePage : 1;
 // Invalidates an older version load when the user chooses another version.
 let loadSequence = 0;
 
@@ -25,6 +27,28 @@ const statusMessage = document.getElementById("statusMessage");
 const pokemonGrid = document.getElementById("pokemonGrid");
 const prevButton = document.getElementById("prevButton");
 const nextButton = document.getElementById("nextButton");
+
+// Stores the chosen game version, search text, and page in the shareable URL.
+function updateGameUrl() {
+  const url = new URL(window.location.href);
+  if (gameSelect.value) url.searchParams.set("version", gameSelect.value);
+  else url.searchParams.delete("version");
+  if (gameSearch.value.trim()) url.searchParams.set("q", gameSearch.value.trim());
+  else url.searchParams.delete("q");
+  if (currentPage > 1) url.searchParams.set("page", String(currentPage));
+  else url.searchParams.delete("page");
+  window.history.replaceState(null, "", url.href);
+}
+
+// Adds a return URL so the details page can link back to this game and page.
+function createDetailsUrl(pokemonId) {
+  const returnUrl = new URL(window.location.href);
+  returnUrl.hash = "gameExplorer";
+  const detailsUrl = new URL("details.html", window.location.href);
+  detailsUrl.searchParams.set("id", pokemonId);
+  detailsUrl.searchParams.set("return", returnUrl.href);
+  return detailsUrl.href;
+}
 
 // Reads a JSON response and raises a useful error when the API rejects the request.
 async function fetchJSON(url) {
@@ -65,7 +89,7 @@ function createPokemonCard(pokemon) {
     <div class="card-art"><img src="${image}" alt="${pokemon.name}" loading="lazy"></div>
     <h3 class="card-name">${titleCase(pokemon.name)}</h3>
     <div class="type-list">${types}</div>
-    <a class="details-button" href="details.html?id=${pokemon.id}" aria-label="View ${pokemon.name} details">View details <span aria-hidden="true">→</span></a>
+    <a class="details-button" href="${createDetailsUrl(pokemon.id)}" aria-label="View ${pokemon.name} details">View details <span aria-hidden="true">→</span></a>
   </article>`;
 }
 
@@ -81,6 +105,7 @@ function applySearch() {
 async function renderPage() {
   const totalPages = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
+  updateGameUrl();
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageItems = filteredPokemon.slice(start, start + PAGE_SIZE);
   resultCount.textContent = filteredPokemon.length.toLocaleString();
@@ -104,13 +129,18 @@ async function renderPage() {
 }
 
 // Loads Pokémon records with a bounded number of concurrent API requests.
-async function loadVersion(version) {
+async function loadVersion(version, { restoreState = false } = {}) {
   const sequence = ++loadSequence;
   gameSelect.disabled = true;
   gameSearch.disabled = true;
   pokemonGrid.innerHTML = "";
   resultCount.textContent = "…";
   gameTitle.textContent = titleCase(version);
+  if (!restoreState) {
+    gameSearch.value = "";
+    currentPage = 1;
+  }
+  updateGameUrl();
   showStatus(`Checking Pokémon game data for ${titleCase(version)}...`);
   window.showPageLoader(`Finding Pokémon in ${titleCase(version)}...`);
   try {
@@ -130,9 +160,9 @@ async function loadVersion(version) {
     if (sequence !== loadSequence) return;
     gamePokemon = found.sort((a, b) => a.id - b.id);
     gameSearch.disabled = false;
-    gameSearch.value = "";
-    filteredPokemon = [...gamePokemon];
-    currentPage = 1;
+    const query = gameSearch.value.trim().toLowerCase().replace(/^#/, "");
+    filteredPokemon = gamePokemon.filter(pokemon => pokemon.name.includes(query) || String(pokemon.id) === query);
+    if (!restoreState) currentPage = 1;
     await renderPage();
   } catch (error) {
     if (sequence !== loadSequence) return;
@@ -162,7 +192,21 @@ async function initializePage() {
       gameSelect.appendChild(option);
     });
     gameSelect.disabled = false;
-    showStatus("Choose a game version to see its Pokémon.");
+    const params = new URLSearchParams(window.location.search);
+    const requestedVersion = params.get("version") || "";
+    if (versions.results.some(version => version.name === requestedVersion)) {
+      gameSelect.value = requestedVersion;
+      gameSearch.value = params.get("q") || "";
+      const requestedPage = Number(params.get("page"));
+      currentPage = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+      await loadVersion(requestedVersion, { restoreState: true });
+    } else {
+      gameSelect.value = "";
+      gameSearch.value = "";
+      currentPage = 1;
+      updateGameUrl();
+      showStatus("Choose a game version to see its Pokémon.");
+    }
   } catch (error) {
     showStatus("Could not connect to PokéAPI. Refresh the page to try again.");
     console.error(error);
@@ -179,6 +223,9 @@ gameSelect.addEventListener("change", () => {
     loadSequence += 1;
     gamePokemon = [];
     filteredPokemon = [];
+    gameSearch.value = "";
+    currentPage = 1;
+    updateGameUrl();
     gameTitle.textContent = "Choose a game";
     resultCount.textContent = "—";
     pokemonGrid.innerHTML = "";

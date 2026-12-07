@@ -7,7 +7,9 @@ let evolvingPokemon = [];
 // Stores the currently searched result set.
 let filteredPokemon = [];
 // Tracks the page currently shown.
-let currentPage = 1;
+const initialEvolutionParams = new URLSearchParams(window.location.search);
+const initialEvolutionPage = Number(initialEvolutionParams.get("page"));
+let currentPage = Number.isInteger(initialEvolutionPage) && initialEvolutionPage > 0 ? initialEvolutionPage : 1;
 
 // Gets the elements used to search and render evolution results.
 const evolutionSearch = document.getElementById("evolutionSearch");
@@ -17,6 +19,26 @@ const statusMessage = document.getElementById("statusMessage");
 const pokemonGrid = document.getElementById("pokemonGrid");
 const prevButton = document.getElementById("prevButton");
 const nextButton = document.getElementById("nextButton");
+
+// Stores the search text and page number in the shareable URL.
+function updateEvolutionUrl() {
+  const url = new URL(window.location.href);
+  if (evolutionSearch.value.trim()) url.searchParams.set("q", evolutionSearch.value.trim());
+  else url.searchParams.delete("q");
+  if (currentPage > 1) url.searchParams.set("page", String(currentPage));
+  else url.searchParams.delete("page");
+  window.history.replaceState(null, "", url.href);
+}
+
+// Adds a return URL so Pokémon details can return to this result page.
+function createDetailsUrl(pokemonName) {
+  const returnUrl = new URL(window.location.href);
+  returnUrl.hash = "evolutionExplorer";
+  const detailsUrl = new URL("details.html", window.location.href);
+  detailsUrl.searchParams.set("id", pokemonName);
+  detailsUrl.searchParams.set("return", returnUrl.href);
+  return detailsUrl.href;
+}
 
 // Fetches JSON from the API and reports unsuccessful responses.
 async function fetchJSON(url) {
@@ -60,7 +82,7 @@ function createPokemonCard(pokemon) {
     <h3 class="card-name">${titleCase(pokemon.name)}</h3>
     <p class="evolution-label">Can evolve into</p>
     <div class="evolution-stages">${nextStages}</div>
-    <a class="details-button" href="details.html?id=${encodeURIComponent(pokemon.name)}" aria-label="View ${pokemon.name} details">View details <span aria-hidden="true">→</span></a>
+    <a class="details-button" href="${createDetailsUrl(pokemon.name)}" aria-label="View ${pokemon.name} details">View details <span aria-hidden="true">→</span></a>
   </article>`;
 }
 
@@ -68,6 +90,7 @@ function createPokemonCard(pokemon) {
 function renderPage() {
   const totalPages = Math.max(1, Math.ceil(filteredPokemon.length / PAGE_SIZE));
   currentPage = Math.min(currentPage, totalPages);
+  updateEvolutionUrl();
   const start = (currentPage - 1) * PAGE_SIZE;
   const pageItems = filteredPokemon.slice(start, start + PAGE_SIZE);
   resultCount.textContent = filteredPokemon.length.toLocaleString();
@@ -113,7 +136,9 @@ async function initializeEvolutions() {
     };
     await Promise.all(Array.from({ length: 12 }, worker));
     evolvingPokemon = results.sort((a, b) => a.id - b.id || a.name.localeCompare(b.name));
-    filteredPokemon = [...evolvingPokemon];
+    evolutionSearch.value = initialEvolutionParams.get("q") || "";
+    const query = evolutionSearch.value.trim().toLowerCase().replace(/^#/, "");
+    filteredPokemon = evolvingPokemon.filter(pokemon => pokemon.name.includes(query) || String(pokemon.id) === query);
     evolutionSearch.disabled = false;
     renderPage();
   } catch (error) {
