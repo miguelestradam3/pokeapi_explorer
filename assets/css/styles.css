@@ -202,6 +202,9 @@ body { background:#f5f5f5; color:#080808; }
 .stat-fill { background:linear-gradient(90deg,#111,#555); }
 /* Makes neutral detail tags grayscale. */
 .info-tag { border:1px solid #ddd; border-radius:2px; color:#333; background:#f1f1f1; }
+.evolution-link { display: inline-flex; transition: color .18s ease, background-color .18s ease; }
+.evolution-link:hover, .evolution-link:focus-visible { color: #fff; background: #e53935; }
+.evolution-link:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 /* Creates a large black hero section above the Pokémon listing. */
 .hero { position:relative; min-height:390px; margin:36px 0 44px; padding:55px 7%; overflow:hidden; border-radius:3px; color:#fff; background:#050505; }
 /* Keeps the hero copy above the decorative artwork. */
