@@ -1,198 +1,216 @@
 <!DOCTYPE html>
 <!-- Declares the document as HTML5. -->
 <html lang="en">
- <!-- Sets the document language to English. -->
- <head>
-  <!-- Starts the document metadata. -->
-  <meta charset="utf-8"/>
-  <!-- Enables standard Unicode characters. -->
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <!-- Makes the layout responsive on mobile devices. -->
-  <meta content="Detailed Pok&eacute;mon profile with stats, abilities, moves, sprites, and species information." name="description"/>
-  <meta content="#050505" name="theme-color"/>
-  <meta content="Pokédex Explorer" property="og:site_name"/>
-  <meta content="summary" name="twitter:card"/>
-  <meta content="Pokédex" name="apple-mobile-web-app-title"/>
-  <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="Pokémon Details | Pokédex" property="og:title"/>
-  <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." property="og:description"/>
-  <meta content="website" property="og:type"/>
-  <meta content="Pokémon Details | Pokédex" name="twitter:title"/>
-  <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." name="twitter:description"/>
-  <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
-  <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
-  <link href="site.webmanifest" rel="manifest"/>
-  <!-- Describes the page content. -->
-  <title>
-   Pok&eacute;mon Details | Pok&eacute;dex
-  </title>
-  <!-- Sets the browser tab title. -->
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <!-- Opens an early connection to Google Fonts. -->
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <!-- Opens an optimized font connection. -->
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
-  <!-- Loads the Nunito font family. -->
-  <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" rel="stylesheet"/>
-  <!-- Loads Bootstrap's responsive grid and utilities. -->
-  <link href="assets/css/styles.css" rel="stylesheet"/>
-  <!-- Loads the application's styles. -->
-  <script defer="" src="assets/js/details.js">
-  </script>
-  <script defer="" src="assets/js/navigation.js"></script>
-  <!-- Loads the detail-page JavaScript after HTML parsing. -->
- </head>
- <!-- Ends the document metadata. -->
- <body class="page-loading" data-loading-mode="data">
-  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading Pokémon details">
-   <img src="assets/img/pokeball.svg" alt="" class="page-loader-icon">
-   <p>Loading Pok&eacute;mon details...</p>
-  </div>
-  <!-- Starts the visible page content. -->
-  <header class="site-header">
-   <!-- Creates the top navigation area. -->
-   <a aria-label="Pok&eacute;dex home" class="brand" href="index.html">
-    <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
-    <span class="brand-wordmark">Pok&eacute;<span class="brand-accent">dex</span></span>
-   </a>
-   <!-- Displays the brand and home link. -->
-   <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
-    <span></span><span></span><span></span>
-   </button>
-   <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
-    <a href="index.html">
-     Pok&eacute;mon
-    </a>
-    <a href="games.html">
-     By game
-    </a>
-    <a href="evolutions.html">
-     Evolutions
-    </a>
-    <a href="about.html">
-     About
-    </a>
-    <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
-     API Docs &nearrow;
-    </a>
-   </nav>
-   <!-- Provides navigation links. -->
-  </header>
-  <!-- Ends the top navigation area. -->
-  <main class="container detail-container">
-   <!-- Wraps the Pokémon detail content. -->
-   <a class="back-link" href="index.html">
-    &larr; Back to all Pok&eacute;mon
-   </a>
-   <!-- Returns to the Pokémon listing. -->
-   <div class="status-message" id="detailStatus" role="status">
-    Loading Pok&eacute;mon details...
-   </div>
-   <!-- Announces loading and error states accessibly. -->
-   <div id="pokemonDetail">
-   </div>
-   <!-- Receives the Pokémon detail interface from JavaScript. -->
-   <p class="api-credit">
-    Data provided by
-    <a href="https://pokeapi.co/" rel="noopener" target="_blank">
-     Pok&eacute;API
-    </a>
-    .
-   </p>
-   <!-- Credits the data source. -->
-  </main>
-  <!-- Ends the main content. -->
-  <footer class="pokemon-footer">
-   <!-- Creates the large Pokémon-themed footer. -->
-   <div aria-label="Pok&eacute;mon artwork gallery" class="footer-gallery">
-    <!-- Displays Pokémon artwork from the public PokéAPI sprite repository. -->
-    <img alt="Bulbasaur" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"/>
-    <!-- Displays Bulbasaur artwork. -->
-    <img alt="Charmander" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"/>
-    <!-- Displays Charmander artwork. -->
-    <img alt="Squirtle" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"/>
-    <!-- Displays Squirtle artwork. -->
-    <img alt="Eevee" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
-    <!-- Displays Eevee artwork. -->
-    <img alt="Snorlax" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"/>
-    <!-- Displays Snorlax artwork. -->
-    <img alt="Dragonite" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"/>
-    <!-- Displays Dragonite artwork. -->
-   </div>
-   <!-- Ends the footer artwork gallery. -->
-   <div class="footer-content container">
-    <!-- Constrains the footer text columns. -->
-    <div class="footer-brand-block">
-     <!-- Groups the footer brand and description. -->
-     <a class="footer-brand" href="index.html">
-      <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
-      <span class="footer-wordmark">Pok&eacute;dex</span>
-     </a>
-     <!-- Displays the footer brand link. -->
-     <p>
-      A fan-made Pok&eacute;dex experience for curious trainers. Discover Pok&eacute;mon, learn their stories, and explore the data behind every adventure.
-     </p>
-     <!-- Describes the project. -->
+  <!-- Sets the document language to English. -->
+  <head>
+    <!-- Starts the document metadata. -->
+    <meta charset="utf-8"/>
+    <!-- Enables standard Unicode characters. -->
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <!-- Makes the layout responsive on mobile devices. -->
+    <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="summary" name="twitter:card"/>
+    <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+    <meta content="yes" name="apple-mobile-web-app-capable"/>
+    <meta content="Pokémon Details | Pokédex" property="og:title"/>
+    <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="Pokémon Details | Pokédex" name="twitter:title"/>
+    <meta content="Detailed Pokémon profile with stats, abilities, moves, sprites, and species information." name="twitter:description"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <!-- Describes the page content. -->
+    <title>
+      Pokémon Details | Pokédex
+    </title>
+    <!-- Sets the browser tab title. -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <!-- Opens an early connection to Google Fonts. -->
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <!-- Opens an optimized font connection. -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <!-- Loads the Nunito font family. -->
+    <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" rel="stylesheet"/>
+    <!-- Loads Bootstrap's responsive grid and utilities. -->
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <!-- Loads the application's styles. -->
+    <script defer="" src="assets/js/details.js">
+    </script>
+    <script defer="" src="assets/js/navigation.js">
+    </script>
+    <!-- Loads the detail-page JavaScript after HTML parsing. -->
+  </head>
+  <!-- Ends the document metadata. -->
+  <body class="page-loading" data-loading-mode="data">
+    <div aria-label="Loading Pokémon details" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>
+        Loading Pokémon details...
+      </p>
     </div>
-    <!-- Ends the footer brand block. -->
-    <div class="footer-column">
-     <h3>
-      Explore
-     </h3>
-     <a href="index.html">
-      Pok&eacute;mon database
-     </a>
-     <a href="index.html#pokemonExplorer">
-      Browse Pok&eacute;mon
-     </a>
-     <a href="about.html">
-      About &amp; credits
-     </a>
-     <a href="evolutions.html">
-      Pokémon that evolve
-     </a>
-     <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
-      API documentation &nearrow;
-     </a>
-    </div>
-    <!-- Displays navigation links. -->
-    <div class="footer-column">
-     <h3>
-      Resources
-     </h3>
-     <a href="https://pokeapi.co/" rel="noopener" target="_blank">
-      Pok&eacute;API &nearrow;
-     </a>
-     <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
-      Pok&eacute;mon sprites &nearrow;
-     </a>
-     <a href="https://www.pokemon.com/" rel="noopener" target="_blank">
-      Official Pok&eacute;mon website &nearrow;
-     </a>
-    </div>
-    <!-- Displays Pokémon resources. -->
-   </div>
-   <!-- Ends the footer content columns. -->
-   <div class="footer-bottom container">
-    <span>
-     Pok&eacute;dex Explorer &middot; Built with HTML, CSS &amp; JavaScript
-    </span>
-    <span>
-     Pok&eacute;mon names and artwork belong to their respective owners.
-    </span>
-    <span>
-     Data provided by <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">Pok&eacute;API</a>.
-    </span>
-   </div>
-   <!-- Displays footer credits. -->
-  </footer>
-  <!-- Ends the large Pokémon footer. -->
-  <script crossorigin="anonymous" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0hGzo9y5Bp9mYanr8Bu" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
-  </script>
-  <!-- Loads Bootstrap's interactive JavaScript bundle. -->
- </body>
- <!-- Ends the visible page content. -->
+    <!-- Starts the visible page content. -->
+    <header class="site-header" id="top">
+      <!-- Creates the top navigation area. -->
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">
+          Poké
+          <span class="brand-accent">
+            dex
+          </span>
+        </span>
+      </a>
+      <!-- Displays the brand and home link. -->
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a href="index.html">
+          Pokémon
+        </a>
+        <a href="games.html">
+          By game
+        </a>
+        <a href="evolutions.html">
+          Evolutions
+        </a>
+        <a href="about.html">
+          About
+        </a>
+        <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+          API Docs ↗
+        </a>
+      </nav>
+      <!-- Provides navigation links. -->
+    </header>
+    <!-- Ends the top navigation area. -->
+    <main class="container detail-container">
+      <!-- Wraps the Pokémon detail content. -->
+      <a class="back-link" href="index.html">
+        ← Back to all Pokémon
+      </a>
+      <!-- Returns to the Pokémon listing. -->
+      <div class="status-message" id="detailStatus" role="status">
+        Loading Pokémon details...
+      </div>
+      <!-- Announces loading and error states accessibly. -->
+      <div id="pokemonDetail">
+      </div>
+      <!-- Receives the Pokémon detail interface from JavaScript. -->
+      <p class="api-credit">
+        Data provided by
+        <a href="https://pokeapi.co/" rel="noopener" target="_blank">
+          PokéAPI
+        </a>
+        .
+      </p>
+      <!-- Credits the data source. -->
+    </main>
+    <!-- Ends the main content. -->
+    <footer class="pokemon-footer">
+      <!-- Creates the large Pokémon-themed footer. -->
+      <div aria-label="Pokémon artwork gallery" class="footer-gallery">
+        <!-- Displays Pokémon artwork from the public PokéAPI sprite repository. -->
+        <img alt="Bulbasaur" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"/>
+        <!-- Displays Bulbasaur artwork. -->
+        <img alt="Charmander" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"/>
+        <!-- Displays Charmander artwork. -->
+        <img alt="Squirtle" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"/>
+        <!-- Displays Squirtle artwork. -->
+        <img alt="Eevee" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
+        <!-- Displays Eevee artwork. -->
+        <img alt="Snorlax" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"/>
+        <!-- Displays Snorlax artwork. -->
+        <img alt="Dragonite" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"/>
+        <!-- Displays Dragonite artwork. -->
+      </div>
+      <!-- Ends the footer artwork gallery. -->
+      <div class="footer-content container">
+        <!-- Constrains the footer text columns. -->
+        <div class="footer-brand-block">
+          <!-- Groups the footer brand and description. -->
+          <a class="footer-brand" href="index.html">
+            <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+            <span class="footer-wordmark">
+              Pokédex
+            </span>
+          </a>
+          <!-- Displays the footer brand link. -->
+          <p>
+            A fan-made Pokédex experience for curious trainers. Discover Pokémon, learn their stories, and explore the data behind every adventure.
+          </p>
+          <!-- Describes the project. -->
+        </div>
+        <!-- Ends the footer brand block. -->
+        <div class="footer-column">
+          <h3>
+            Explore
+          </h3>
+          <a href="index.html">
+            Pokémon database
+          </a>
+          <a href="index.html#pokemonExplorer">
+            Browse Pokémon
+          </a>
+          <a href="about.html">
+            About & credits
+          </a>
+          <a href="evolutions.html">
+            Pokémon that evolve
+          </a>
+          <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+            API documentation ↗
+          </a>
+        </div>
+        <!-- Displays navigation links. -->
+        <div class="footer-column">
+          <h3>
+            Resources
+          </h3>
+          <a href="https://pokeapi.co/" rel="noopener" target="_blank">
+            PokéAPI ↗
+          </a>
+          <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+            Pokémon sprites ↗
+          </a>
+          <a href="https://www.pokemon.com/" rel="noopener" target="_blank">
+            Official Pokémon website ↗
+          </a>
+        </div>
+        <!-- Displays Pokémon resources. -->
+      </div>
+      <!-- Ends the footer content columns. -->
+      <div class="footer-bottom container">
+        <span>
+          Pokédex Explorer · Built with HTML, CSS & JavaScript
+        </span>
+        <span>
+          Pokémon names and artwork belong to their respective owners.
+        </span>
+        <span>
+          Data provided by
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI
+          </a>
+          .
+        </span>
+      </div>
+      <!-- Displays footer credits. -->
+    </footer>
+    <!-- Ends the large Pokémon footer. -->
+    <script crossorigin="anonymous" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0hGzo9y5Bp9mYanr8Bu" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
+    </script>
+    <!-- Loads Bootstrap's interactive JavaScript bundle. -->
+  </body>
+  <!-- Ends the visible page content. -->
 </html>
 <!-- Ends the HTML document. -->
-

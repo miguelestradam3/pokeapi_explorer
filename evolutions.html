@@ -1,76 +1,217 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Browse Pokémon that can evolve and see their next evolution.">
-  <meta name="theme-color" content="#050505">
-  <meta property="og:site_name" content="Pokédex Explorer">
-  <meta property="og:title" content="Pokémon That Evolve | Pokédex">
-  <meta property="og:description" content="Explore Pokémon that can evolve and discover what they evolve into.">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pokémon That Evolve | Pokédex">
-  <meta name="twitter:description" content="Explore Pokémon that can evolve and discover what they evolve into.">
-  <meta name="apple-mobile-web-app-title" content="Pokédex">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="icon" href="assets/img/pokeball.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/img/pokeball-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
-  <link rel="manifest" href="site.webmanifest">
-  <title>Pokémon That Evolve | Pokédex</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <script defer src="assets/js/evolutions.js"></script>
-  <script defer src="assets/js/navigation.js"></script>
-</head>
-<body class="page-loading page-evolutions" data-loading-mode="data">
-  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading evolution data">
-    <img src="assets/img/pokeball.svg" alt="" class="page-loader-icon">
-    <p>Loading evolution data...</p>
-  </div>
-  <header class="site-header">
-    <a aria-label="Pokédex home" class="brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"><span class="brand-wordmark">Poké<span class="brand-accent">dex</span></span></a>
-    <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button"><span></span><span></span><span></span></button>
-    <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
-      <a href="index.html">Pokémon</a>
-      <a href="games.html">By game</a>
-      <a class="active" aria-current="page" href="evolutions.html">Evolutions</a>
-      <a href="about.html">About</a>
-      <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API Docs ↗</a>
-    </nav>
-  </header>
-  <main class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">GROW YOUR POKÉDEX</p>
-        <h1>Ready to<br><span>evolve?</span></h1>
-        <p class="hero-description">Browse Pokémon that can evolve and see the next step in each of their evolution paths.</p>
-        <a class="hero-button" href="#evolutionExplorer">Explore evolutions <span aria-hidden="true">↓</span></a>
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="Browse Pokémon that can evolve and see their next evolution." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="Pokémon That Evolve | Pokédex" property="og:title"/>
+    <meta content="Explore Pokémon that can evolve and discover what they evolve into." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="summary" name="twitter:card"/>
+    <meta content="Pokémon That Evolve | Pokédex" name="twitter:title"/>
+    <meta content="Explore Pokémon that can evolve and discover what they evolve into." name="twitter:description"/>
+    <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+    <meta content="yes" name="apple-mobile-web-app-capable"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <title>
+      Pokémon That Evolve | Pokédex
+    </title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <script defer="" src="assets/js/evolutions.js">
+    </script>
+    <script defer="" src="assets/js/navigation.js">
+    </script>
+  </head>
+  <body class="page-loading page-evolutions" data-loading-mode="data">
+    <div aria-label="Loading evolution data" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>
+        Loading evolution data...
+      </p>
+    </div>
+    <header class="site-header" id="top">
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">
+          Poké
+          <span class="brand-accent">
+            dex
+          </span>
+        </span>
+      </a>
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a href="index.html">
+          Pokémon
+        </a>
+        <a href="games.html">
+          By game
+        </a>
+        <a aria-current="page" class="active" href="evolutions.html">
+          Evolutions
+        </a>
+        <a href="about.html">
+          About
+        </a>
+        <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+          API Docs ↗
+        </a>
+      </nav>
+    </header>
+    <main class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            GROW YOUR POKÉDEX
+          </p>
+          <h1>
+            Ready to
+            <br/>
+            <span>
+              evolve?
+            </span>
+          </h1>
+          <p class="hero-description">
+            Browse Pokémon that can evolve and see the next step in each of their evolution paths.
+          </p>
+          <a class="hero-button" href="#evolutionExplorer">
+            Explore evolutions
+            <span aria-hidden="true">
+              ↓
+            </span>
+          </a>
+        </div>
+        <div aria-hidden="true" class="hero-artwork">
+          <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-three" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"/>
+          <span class="hero-orbit hero-orbit-one">
+          </span>
+          <span class="hero-orbit hero-orbit-two">
+          </span>
+        </div>
+        <span aria-hidden="true" class="hero-watermark">
+          EVOLVE
+        </span>
+      </section>
+      <section aria-label="Search Pokémon that can evolve" class="toolbar game-toolbar" id="evolutionExplorer">
+        <label class="search-box">
+          <span aria-hidden="true">
+            ⌕
+          </span>
+          <input autocomplete="off" disabled="" id="evolutionSearch" placeholder="Search by Pokémon name or number..." type="search"/>
+        </label>
+      </section>
+      <div class="results-heading">
+        <div>
+          <p class="eyebrow">
+            EVOLUTION CANDIDATES
+          </p>
+          <h2>
+            Pokémon that evolve
+            <span class="count-pill" id="resultCount">
+              —
+            </span>
+          </h2>
+        </div>
+        <p class="page-label" id="pageLabel">
+        </p>
       </div>
-      <div aria-hidden="true" class="hero-artwork">
-        <img class="hero-pokemon hero-pokemon-one" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png">
-        <img class="hero-pokemon hero-pokemon-two" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png">
-        <img class="hero-pokemon hero-pokemon-three" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png">
-        <span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span>
+      <div class="status-message" id="statusMessage" role="status">
+        Loading evolution chains...
       </div>
-      <span aria-hidden="true" class="hero-watermark">EVOLVE</span>
-    </section>
-    <section id="evolutionExplorer" aria-label="Search Pokémon that can evolve" class="toolbar game-toolbar">
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="evolutionSearch" type="search" autocomplete="off" placeholder="Search by Pokémon name or number..." disabled></label>
-    </section>
-    <div class="results-heading"><div><p class="eyebrow">EVOLUTION CANDIDATES</p><h2>Pokémon that evolve <span class="count-pill" id="resultCount">—</span></h2></div><p class="page-label" id="pageLabel"></p></div>
-    <div class="status-message" id="statusMessage" role="status">Loading evolution chains...</div>
-    <section aria-label="Pokémon that can evolve" class="pokemon-grid" id="pokemonGrid"></section>
-    <div class="pagination"><button class="button button-secondary" id="prevButton" disabled>← Previous</button><button class="button button-primary" id="nextButton" disabled>Next →</button></div>
-    <p class="api-credit">Evolution data provided by <a href="https://pokeapi.co/api/v2/evolution-chain/" rel="noopener" target="_blank">PokéAPI</a>.</p>
-  </main>
-  <footer class="pokemon-footer"><div class="footer-content container">
-    <div class="footer-brand-block"><a class="footer-brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"><span class="footer-wordmark">Pokédex</span></a><p>A fan-made Pokédex experience for curious trainers.</p></div>
-    <div class="footer-column"><h3>Explore</h3><a href="index.html">Pokémon database</a><a href="games.html">Pokémon by game</a><a href="evolutions.html">Pokémon that evolve</a><a href="about.html">About &amp; credits</a></div>
-    <div class="footer-column"><h3>Resources</h3><a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI v2 ↗</a><a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API documentation ↗</a><a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">Pokémon sprites ↗</a></div>
-  </div><div class="footer-bottom container"><span>Pokédex Explorer · Built with HTML, CSS &amp; JavaScript</span><span>Pokémon names and artwork belong to their respective owners.</span><span>Evolution data: <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI</a></span></div></footer>
-</body>
+      <section aria-label="Pokémon that can evolve" class="pokemon-grid" id="pokemonGrid">
+      </section>
+      <div class="pagination">
+        <button class="button button-secondary" disabled="" id="prevButton">
+          ← Previous
+        </button>
+        <button class="button button-primary" disabled="" id="nextButton">
+          Next →
+        </button>
+      </div>
+      <p class="api-credit">
+        Evolution data provided by
+        <a href="https://pokeapi.co/api/v2/evolution-chain/" rel="noopener" target="_blank">
+          PokéAPI
+        </a>
+        .
+      </p>
+    </main>
+    <footer class="pokemon-footer">
+      <div class="footer-content container">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="index.html">
+            <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+            <span class="footer-wordmark">
+              Pokédex
+            </span>
+          </a>
+          <p>
+            A fan-made Pokédex experience for curious trainers.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Explore
+          </h3>
+          <a href="index.html">
+            Pokémon database
+          </a>
+          <a href="games.html">
+            Pokémon by game
+          </a>
+          <a href="evolutions.html">
+            Pokémon that evolve
+          </a>
+          <a href="about.html">
+            About & credits
+          </a>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Resources
+          </h3>
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI v2 ↗
+          </a>
+          <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+            API documentation ↗
+          </a>
+          <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+            Pokémon sprites ↗
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom container">
+        <span>
+          Pokédex Explorer · Built with HTML, CSS & JavaScript
+        </span>
+        <span>
+          Pokémon names and artwork belong to their respective owners.
+        </span>
+        <span>
+          Evolution data:
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI
+          </a>
+        </span>
+      </div>
+    </footer>
+  </body>
 </html>

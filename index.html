@@ -1,343 +1,385 @@
 <!DOCTYPE html>
 <!-- Declares the document as HTML5. -->
 <html lang="en">
- <!-- Sets the document language to English. -->
- <head>
-  <!-- Starts the document metadata. -->
-  <meta charset="utf-8"/>
-  <!-- Enables standard Unicode characters. -->
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <!-- Makes the layout responsive on mobile devices. -->
-  <meta content="Explore Pok&eacute;mon, their stats, abilities, moves, and more with this Pok&eacute;dex." name="description"/>
-  <meta content="#050505" name="theme-color"/>
-  <meta content="Pokédex Explorer" property="og:site_name"/>
-  <meta content="summary" name="twitter:card"/>
-  <meta content="Pokédex" name="apple-mobile-web-app-title"/>
-  <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="Pokédex | Pokémon Explorer" property="og:title"/>
-  <meta content="Explore Pokémon, their stats, abilities, moves, and more with this Pokédex." property="og:description"/>
-  <meta content="website" property="og:type"/>
-  <meta content="Pokédex | Pokémon Explorer" name="twitter:title"/>
-  <meta content="Explore Pokémon, their stats, abilities, moves, and more with this Pokédex." name="twitter:description"/>
-  <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
-  <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
-  <link href="site.webmanifest" rel="manifest"/>
-  <!-- Describes the page for browsers and search engines. -->
-  <title>
-   Pok&eacute;dex | Pok&eacute;mon Explorer
-  </title>
-  <!-- Sets the browser tab title. -->
-  <link href="https://fonts.googleapis.com" rel="preconnect"/>
-  <!-- Opens an early connection to Google Fonts. -->
-  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-  <!-- Opens an optimized font connection. -->
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
-  <!-- Loads the Nunito font family. -->
-  <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" rel="stylesheet"/>
-  <!-- Loads Bootstrap's responsive grid and utilities. -->
-  <link href="assets/css/styles.css" rel="stylesheet"/>
-  <!-- Loads the application's styles. -->
-  <script defer="" src="assets/js/app.js">
-  </script>
-  <script defer="" src="assets/js/navigation.js"></script>
-  <!-- Loads the home-page JavaScript after HTML parsing. -->
- </head>
- <!-- Ends the document metadata. -->
- <body class="page-loading page-index" data-loading-mode="data">
-  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading Pokédex">
-   <img src="assets/img/pokeball.svg" alt="" class="page-loader-icon">
-   <p>Loading Pok&eacute;mon...</p>
-  </div>
-  <!-- Starts the visible page content. -->
-  <header class="site-header">
-   <!-- Creates the top navigation area. -->
-   <a aria-label="Pok&eacute;dex home" class="brand" href="index.html">
-    <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
-    <span class="brand-wordmark">Pok&eacute;<span class="brand-accent">dex</span></span>
-   </a>
-   <!-- Displays the brand and home link. -->
-   <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
-    <span></span><span></span><span></span>
-   </button>
-   <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
-    <a class="active" href="index.html">
-     Pok&eacute;mon
-    </a>
-    <a href="games.html">
-     By game
-    </a>
-    <a href="evolutions.html">
-     Evolutions
-    </a>
-    <a href="about.html">
-     About
-    </a>
-    <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
-     API Docs &nearrow;
-    </a>
-   </nav>
-   <!-- Provides navigation links. -->
-  </header>
-  <!-- Ends the top navigation area. -->
-  <main class="container">
-   <!-- Wraps the main page content. -->
-   <section class="hero">
-    <!-- Introduces the Pokédex before the Pokémon listing. -->
-    <div class="hero-copy">
-     <!-- Groups the hero headline and call to action. -->
-     <p class="eyebrow">
-      THE ULTIMATE POK&Eacute;MON DATABASE
-     </p>
-     <!-- Displays the hero eyebrow label. -->
-     <h1>
-      Gotta explore
-      <br/>
-      <span>
-       them all.
-      </span>
-     </h1>
-     <!-- Displays the main hero headline. -->
-     <p class="hero-description">
-      Discover Pok&eacute;mon, explore their abilities, compare their stats, and learn what makes each one unique.
-     </p>
-     <!-- Explains the Pokédex. -->
-     <a class="hero-button" href="#pokemonExplorer">
-      Explore Pok&eacute;mon
-      <span aria-hidden="true">
-       &darr;
-      </span>
-     </a>
-     <!-- Scrolls visitors to the listing. -->
+  <!-- Sets the document language to English. -->
+  <head>
+    <!-- Starts the document metadata. -->
+    <meta charset="utf-8"/>
+    <!-- Enables standard Unicode characters. -->
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <!-- Makes the layout responsive on mobile devices. -->
+    <meta content="Explore Pokémon, their stats, abilities, moves, and more with this Pokédex." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="summary" name="twitter:card"/>
+    <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+    <meta content="yes" name="apple-mobile-web-app-capable"/>
+    <meta content="Pokédex | Pokémon Explorer" property="og:title"/>
+    <meta content="Explore Pokémon, their stats, abilities, moves, and more with this Pokédex." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="Pokédex | Pokémon Explorer" name="twitter:title"/>
+    <meta content="Explore Pokémon, their stats, abilities, moves, and more with this Pokédex." name="twitter:description"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <!-- Describes the page for browsers and search engines. -->
+    <title>
+      Pokédex | Pokémon Explorer
+    </title>
+    <!-- Sets the browser tab title. -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <!-- Opens an early connection to Google Fonts. -->
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <!-- Opens an optimized font connection. -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <!-- Loads the Nunito font family. -->
+    <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" rel="stylesheet"/>
+    <!-- Loads Bootstrap's responsive grid and utilities. -->
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <!-- Loads the application's styles. -->
+    <script defer="" src="assets/js/app.js">
+    </script>
+    <script defer="" src="assets/js/navigation.js">
+    </script>
+    <!-- Loads the home-page JavaScript after HTML parsing. -->
+  </head>
+  <!-- Ends the document metadata. -->
+  <body class="page-loading page-index" data-loading-mode="data">
+    <div aria-label="Loading Pokédex" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>
+        Loading Pokémon...
+      </p>
     </div>
-    <!-- Ends the hero copy. -->
-    <div aria-label="Pok&eacute;mon artwork collage" class="hero-artwork">
-     <!-- Creates the decorative Pokémon artwork. -->
-     <img alt="Pikachu" class="hero-pokemon hero-pokemon-one" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
-     <!-- Displays Pikachu. -->
-     <img alt="Charizard" class="hero-pokemon hero-pokemon-two" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"/>
-     <!-- Displays Charizard. -->
-     <img alt="Mewtwo" class="hero-pokemon hero-pokemon-three" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"/>
-     <!-- Displays Mewtwo. -->
-     <span class="hero-orbit hero-orbit-one">
-     </span>
-     <!-- Adds a decorative orbit ring. -->
-     <span class="hero-orbit hero-orbit-two">
-     </span>
-     <!-- Adds a second orbit ring. -->
-    </div>
-    <!-- Ends the hero artwork. -->
-    <span aria-hidden="true" class="hero-watermark">
-     POK&Eacute;DEX
-    </span>
-    <!-- Adds decorative lettering. -->
-   </section>
-   <!-- Ends the hero section. -->
-   <section aria-label="Pok&eacute;mon search and filters" class="toolbar">
-    <!-- Groups search and filter controls. -->
-    <label class="search-box">
-     <span aria-hidden="true">
-      &telrec;
-     </span>
-     <input autocomplete="off" id="searchInput" placeholder="Search Pok&eacute;mon by name or number..." type="search"/>
-     <kbd>
-      /
-     </kbd>
-    </label>
-    <!-- Provides the Pokémon search field. -->
-    <label class="filter-control">
-     <span>
-      Type
-     </span>
-     <select id="typeFilter">
-      <option value="">
-       All types
-      </option>
-     </select>
-    </label>
-    <!-- Provides the Pokémon type filter. -->
-    <label class="filter-control">
-     <span>
-      Sort
-     </span>
-     <select id="sortFilter">
-      <option value="id-asc">
-       Number: low to high
-      </option>
-      <option value="id-desc">
-       Number: high to low
-      </option>
-      <option value="name-asc">
-       Name: A to Z
-      </option>
-      <option value="name-desc">
-       Name: Z to A
-      </option>
-      <optgroup label="Base stats — highest to lowest">
-       <!-- Adds sorting by hp: high to low. -->
-       <option value="stat-hp-desc">HP: High to low</option>
-       <!-- Adds sorting by attack: high to low. -->
-       <option value="stat-attack-desc">Attack: High to low</option>
-       <!-- Adds sorting by defense: high to low. -->
-       <option value="stat-defense-desc">Defense: High to low</option>
-       <!-- Adds sorting by special attack: high to low. -->
-       <option value="stat-special-attack-desc">Special Attack: High to low</option>
-       <!-- Adds sorting by special defense: high to low. -->
-       <option value="stat-special-defense-desc">Special Defense: High to low</option>
-       <!-- Adds sorting by speed: high to low. -->
-       <option value="stat-speed-desc">Speed: High to low</option>
-      </optgroup>
-      <optgroup label="Base stats — lowest to highest">
-       <!-- Adds sorting by hp: low to high. -->
-       <option value="stat-hp-asc">HP: Low to high</option>
-       <!-- Adds sorting by attack: low to high. -->
-       <option value="stat-attack-asc">Attack: Low to high</option>
-       <!-- Adds sorting by defense: low to high. -->
-       <option value="stat-defense-asc">Defense: Low to high</option>
-       <!-- Adds sorting by special attack: low to high. -->
-       <option value="stat-special-attack-asc">Special Attack: Low to high</option>
-       <!-- Adds sorting by special defense: low to high. -->
-       <option value="stat-special-defense-asc">Special Defense: Low to high</option>
-       <!-- Adds sorting by speed: low to high. -->
-       <option value="stat-speed-asc">Speed: Low to high</option>
-      </optgroup>
-     </select>
-    </label>
-    <!-- Provides sorting options. -->
-   </section>
-   <!-- Ends the controls. -->
-   <div class="results-heading" id="pokemonExplorer">
-    <div>
-     <p class="eyebrow">
-      POK&Eacute;DEX DATABASE
-     </p>
-     <h2>
-      Pok&eacute;mon
-      <span class="count-pill" id="resultCount">
-       Loading...
-      </span>
-     </h2>
-    </div>
-    <p class="page-label" id="pageLabel">
-    </p>
-   </div>
-   <!-- Displays result totals and page position. -->
-   <div class="status-message" id="statusMessage" role="status">
-    Loading Pok&eacute;mon...
-   </div>
-   <!-- Announces loading and error states accessibly. -->
-   <section aria-label="Pok&eacute;mon list" class="pokemon-grid" id="pokemonGrid">
-   </section>
-   <!-- Receives the Pokémon cards from JavaScript. -->
-   <div class="pagination">
-    <button class="button button-secondary" disabled="" id="prevButton">
-     &larr; Previous
-    </button>
-    <button class="button button-primary" disabled="" id="nextButton">
-     Next &rarr;
-    </button>
-   </div>
-   <!-- Provides pagination controls. -->
-   <p class="api-credit">
-    Data provided by
-    <a href="https://pokeapi.co/" rel="noopener" target="_blank">
-     Pok&eacute;API
-    </a>
-    . Pok&eacute;mon names and artwork belong to their respective owners.
-   </p>
-   <!-- Credits the data source. -->
-  </main>
-  <!-- Ends the main content. -->
-  <footer class="pokemon-footer">
-   <!-- Creates the large Pokémon-themed footer. -->
-   <div aria-label="Pok&eacute;mon artwork gallery" class="footer-gallery">
-    <!-- Displays Pokémon artwork from the public PokéAPI sprite repository. -->
-    <img alt="Bulbasaur" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"/>
-    <!-- Displays Bulbasaur artwork. -->
-    <img alt="Charmander" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"/>
-    <!-- Displays Charmander artwork. -->
-    <img alt="Squirtle" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"/>
-    <!-- Displays Squirtle artwork. -->
-    <img alt="Eevee" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
-    <!-- Displays Eevee artwork. -->
-    <img alt="Snorlax" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"/>
-    <!-- Displays Snorlax artwork. -->
-    <img alt="Dragonite" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"/>
-    <!-- Displays Dragonite artwork. -->
-   </div>
-   <!-- Ends the footer artwork gallery. -->
-   <div class="footer-content container">
-    <!-- Constrains the footer text columns. -->
-    <div class="footer-brand-block">
-     <!-- Groups the footer brand and description. -->
-     <a class="footer-brand" href="index.html">
-      <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
-      <span class="footer-wordmark">Pok&eacute;dex</span>
-     </a>
-     <!-- Displays the footer brand link. -->
-     <p>
-      A fan-made Pok&eacute;dex experience for curious trainers. Discover Pok&eacute;mon, learn their stories, and explore the data behind every adventure.
-     </p>
-     <!-- Describes the project. -->
-    </div>
-    <!-- Ends the footer brand block. -->
-    <div class="footer-column">
-     <h3>
-      Explore
-     </h3>
-     <a href="index.html">
-      Pok&eacute;mon database
-     </a>
-     <a href="index.html#pokemonExplorer">
-      Browse Pok&eacute;mon
-     </a>
-     <a href="about.html">
-      About &amp; credits
-     </a>
-     <a href="evolutions.html">
-      Pokémon that evolve
-     </a>
-     <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
-      API documentation &nearrow;
-     </a>
-    </div>
-    <!-- Displays navigation links. -->
-    <div class="footer-column">
-     <h3>
-      Resources
-     </h3>
-     <a href="https://pokeapi.co/" rel="noopener" target="_blank">
-      Pok&eacute;API &nearrow;
-     </a>
-     <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
-      Pok&eacute;mon sprites &nearrow;
-     </a>
-     <a href="https://www.pokemon.com/" rel="noopener" target="_blank">
-      Official Pok&eacute;mon website &nearrow;
-     </a>
-    </div>
-    <!-- Displays Pokémon resources. -->
-   </div>
-   <!-- Ends the footer content columns. -->
-   <div class="footer-bottom container">
-    <span>
-     Pok&eacute;dex Explorer &middot; Built with HTML, CSS &amp; JavaScript
-    </span>
-    <span>
-     Pok&eacute;mon names and artwork belong to their respective owners.
-    </span>
-    <span>
-     Data provided by <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">Pok&eacute;API</a>.
-    </span>
-   </div>
-   <!-- Displays footer credits. -->
-  </footer>
-  <!-- Ends the large Pokémon footer. -->
-  <script crossorigin="anonymous" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0hGzo9y5Bp9mYanr8Bu" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
-  </script>
-  <!-- Loads Bootstrap's interactive JavaScript bundle. -->
- </body>
- <!-- Ends the visible page content. -->
+    <!-- Starts the visible page content. -->
+    <header class="site-header" id="top">
+      <!-- Creates the top navigation area. -->
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">
+          Poké
+          <span class="brand-accent">
+            dex
+          </span>
+        </span>
+      </a>
+      <!-- Displays the brand and home link. -->
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a class="active" href="index.html">
+          Pokémon
+        </a>
+        <a href="games.html">
+          By game
+        </a>
+        <a href="evolutions.html">
+          Evolutions
+        </a>
+        <a href="about.html">
+          About
+        </a>
+        <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+          API Docs ↗
+        </a>
+      </nav>
+      <!-- Provides navigation links. -->
+    </header>
+    <!-- Ends the top navigation area. -->
+    <main class="container">
+      <!-- Wraps the main page content. -->
+      <section class="hero">
+        <!-- Introduces the Pokédex before the Pokémon listing. -->
+        <div class="hero-copy">
+          <!-- Groups the hero headline and call to action. -->
+          <p class="eyebrow">
+            THE ULTIMATE POKÉMON DATABASE
+          </p>
+          <!-- Displays the hero eyebrow label. -->
+          <h1>
+            Gotta explore
+            <br/>
+            <span>
+              them all.
+            </span>
+          </h1>
+          <!-- Displays the main hero headline. -->
+          <p class="hero-description">
+            Discover Pokémon, explore their abilities, compare their stats, and learn what makes each one unique.
+          </p>
+          <!-- Explains the Pokédex. -->
+          <a class="hero-button" href="#pokemonExplorer">
+            Explore Pokémon
+            <span aria-hidden="true">
+              ↓
+            </span>
+          </a>
+          <!-- Scrolls visitors to the listing. -->
+        </div>
+        <!-- Ends the hero copy. -->
+        <div aria-label="Pokémon artwork collage" class="hero-artwork">
+          <!-- Creates the decorative Pokémon artwork. -->
+          <img alt="Pikachu" class="hero-pokemon hero-pokemon-one" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
+          <!-- Displays Pikachu. -->
+          <img alt="Charizard" class="hero-pokemon hero-pokemon-two" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"/>
+          <!-- Displays Charizard. -->
+          <img alt="Mewtwo" class="hero-pokemon hero-pokemon-three" fetchpriority="high" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"/>
+          <!-- Displays Mewtwo. -->
+          <span class="hero-orbit hero-orbit-one">
+          </span>
+          <!-- Adds a decorative orbit ring. -->
+          <span class="hero-orbit hero-orbit-two">
+          </span>
+          <!-- Adds a second orbit ring. -->
+        </div>
+        <!-- Ends the hero artwork. -->
+        <span aria-hidden="true" class="hero-watermark">
+          POKÉDEX
+        </span>
+        <!-- Adds decorative lettering. -->
+      </section>
+      <!-- Ends the hero section. -->
+      <section aria-label="Pokémon search and filters" class="toolbar">
+        <!-- Groups search and filter controls. -->
+        <label class="search-box">
+          <span aria-hidden="true">
+            ⌕
+          </span>
+          <input autocomplete="off" id="searchInput" placeholder="Search Pokémon by name or number..." type="search"/>
+          <kbd>
+            /
+          </kbd>
+        </label>
+        <!-- Provides the Pokémon search field. -->
+        <label class="filter-control">
+          <span>
+            Type
+          </span>
+          <select id="typeFilter">
+            <option value="">
+              All types
+            </option>
+          </select>
+        </label>
+        <!-- Provides the Pokémon type filter. -->
+        <label class="filter-control">
+          <span>
+            Sort
+          </span>
+          <select id="sortFilter">
+            <option value="id-asc">
+              Number: low to high
+            </option>
+            <option value="id-desc">
+              Number: high to low
+            </option>
+            <option value="name-asc">
+              Name: A to Z
+            </option>
+            <option value="name-desc">
+              Name: Z to A
+            </option>
+            <optgroup label="Base stats — highest to lowest">
+              <!-- Adds sorting by hp: high to low. -->
+              <option value="stat-hp-desc">
+                HP: High to low
+              </option>
+              <!-- Adds sorting by attack: high to low. -->
+              <option value="stat-attack-desc">
+                Attack: High to low
+              </option>
+              <!-- Adds sorting by defense: high to low. -->
+              <option value="stat-defense-desc">
+                Defense: High to low
+              </option>
+              <!-- Adds sorting by special attack: high to low. -->
+              <option value="stat-special-attack-desc">
+                Special Attack: High to low
+              </option>
+              <!-- Adds sorting by special defense: high to low. -->
+              <option value="stat-special-defense-desc">
+                Special Defense: High to low
+              </option>
+              <!-- Adds sorting by speed: high to low. -->
+              <option value="stat-speed-desc">
+                Speed: High to low
+              </option>
+            </optgroup>
+            <optgroup label="Base stats — lowest to highest">
+              <!-- Adds sorting by hp: low to high. -->
+              <option value="stat-hp-asc">
+                HP: Low to high
+              </option>
+              <!-- Adds sorting by attack: low to high. -->
+              <option value="stat-attack-asc">
+                Attack: Low to high
+              </option>
+              <!-- Adds sorting by defense: low to high. -->
+              <option value="stat-defense-asc">
+                Defense: Low to high
+              </option>
+              <!-- Adds sorting by special attack: low to high. -->
+              <option value="stat-special-attack-asc">
+                Special Attack: Low to high
+              </option>
+              <!-- Adds sorting by special defense: low to high. -->
+              <option value="stat-special-defense-asc">
+                Special Defense: Low to high
+              </option>
+              <!-- Adds sorting by speed: low to high. -->
+              <option value="stat-speed-asc">
+                Speed: Low to high
+              </option>
+            </optgroup>
+          </select>
+        </label>
+        <!-- Provides sorting options. -->
+      </section>
+      <!-- Ends the controls. -->
+      <div class="results-heading" id="pokemonExplorer">
+        <div>
+          <p class="eyebrow">
+            POKÉDEX DATABASE
+          </p>
+          <h2>
+            Pokémon
+            <span class="count-pill" id="resultCount">
+              Loading...
+            </span>
+          </h2>
+        </div>
+        <p class="page-label" id="pageLabel">
+        </p>
+      </div>
+      <!-- Displays result totals and page position. -->
+      <div class="status-message" id="statusMessage" role="status">
+        Loading Pokémon...
+      </div>
+      <!-- Announces loading and error states accessibly. -->
+      <section aria-label="Pokémon list" class="pokemon-grid" id="pokemonGrid">
+      </section>
+      <!-- Receives the Pokémon cards from JavaScript. -->
+      <div class="pagination">
+        <button class="button button-secondary" disabled="" id="prevButton">
+          ← Previous
+        </button>
+        <button class="button button-primary" disabled="" id="nextButton">
+          Next →
+        </button>
+      </div>
+      <!-- Provides pagination controls. -->
+      <p class="api-credit">
+        Data provided by
+        <a href="https://pokeapi.co/" rel="noopener" target="_blank">
+          PokéAPI
+        </a>
+        . Pokémon names and artwork belong to their respective owners.
+      </p>
+      <!-- Credits the data source. -->
+    </main>
+    <!-- Ends the main content. -->
+    <footer class="pokemon-footer">
+      <!-- Creates the large Pokémon-themed footer. -->
+      <div aria-label="Pokémon artwork gallery" class="footer-gallery">
+        <!-- Displays Pokémon artwork from the public PokéAPI sprite repository. -->
+        <img alt="Bulbasaur" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"/>
+        <!-- Displays Bulbasaur artwork. -->
+        <img alt="Charmander" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"/>
+        <!-- Displays Charmander artwork. -->
+        <img alt="Squirtle" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"/>
+        <!-- Displays Squirtle artwork. -->
+        <img alt="Eevee" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
+        <!-- Displays Eevee artwork. -->
+        <img alt="Snorlax" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png"/>
+        <!-- Displays Snorlax artwork. -->
+        <img alt="Dragonite" loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/149.png"/>
+        <!-- Displays Dragonite artwork. -->
+      </div>
+      <!-- Ends the footer artwork gallery. -->
+      <div class="footer-content container">
+        <!-- Constrains the footer text columns. -->
+        <div class="footer-brand-block">
+          <!-- Groups the footer brand and description. -->
+          <a class="footer-brand" href="index.html">
+            <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+            <span class="footer-wordmark">
+              Pokédex
+            </span>
+          </a>
+          <!-- Displays the footer brand link. -->
+          <p>
+            A fan-made Pokédex experience for curious trainers. Discover Pokémon, learn their stories, and explore the data behind every adventure.
+          </p>
+          <!-- Describes the project. -->
+        </div>
+        <!-- Ends the footer brand block. -->
+        <div class="footer-column">
+          <h3>
+            Explore
+          </h3>
+          <a href="index.html">
+            Pokémon database
+          </a>
+          <a href="index.html#pokemonExplorer">
+            Browse Pokémon
+          </a>
+          <a href="about.html">
+            About & credits
+          </a>
+          <a href="evolutions.html">
+            Pokémon that evolve
+          </a>
+          <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+            API documentation ↗
+          </a>
+        </div>
+        <!-- Displays navigation links. -->
+        <div class="footer-column">
+          <h3>
+            Resources
+          </h3>
+          <a href="https://pokeapi.co/" rel="noopener" target="_blank">
+            PokéAPI ↗
+          </a>
+          <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+            Pokémon sprites ↗
+          </a>
+          <a href="https://www.pokemon.com/" rel="noopener" target="_blank">
+            Official Pokémon website ↗
+          </a>
+        </div>
+        <!-- Displays Pokémon resources. -->
+      </div>
+      <!-- Ends the footer content columns. -->
+      <div class="footer-bottom container">
+        <span>
+          Pokédex Explorer · Built with HTML, CSS & JavaScript
+        </span>
+        <span>
+          Pokémon names and artwork belong to their respective owners.
+        </span>
+        <span>
+          Data provided by
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI
+          </a>
+          .
+        </span>
+      </div>
+      <!-- Displays footer credits. -->
+    </footer>
+    <!-- Ends the large Pokémon footer. -->
+    <script crossorigin="anonymous" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IE0hGzo9y5Bp9mYanr8Bu" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
+    </script>
+    <!-- Loads Bootstrap's interactive JavaScript bundle. -->
+  </body>
+  <!-- Ends the visible page content. -->
 </html>
 <!-- Ends the HTML document. -->
-

@@ -3,6 +3,48 @@ const navigationToggle = document.querySelector(".nav-toggle");
 const mainNavigation = document.getElementById("mainNavigation");
 const pageLoader = document.getElementById("pageLoader");
 
+// Adds a floating link that returns visitors to the top of the current page.
+const backToTopLink = document.createElement("a");
+backToTopLink.className = "back-to-top";
+backToTopLink.href = "#top";
+backToTopLink.setAttribute("aria-label", "Back to top");
+backToTopLink.title = "Back to top";
+backToTopLink.innerHTML = '<span aria-hidden="true">↑</span>';
+document.body.appendChild(backToTopLink);
+
+// Shows the floating link after scrolling down and hides it near the page top.
+function updateBackToTopVisibility() {
+  backToTopLink.classList.toggle("is-visible", window.scrollY > 280);
+}
+
+window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+updateBackToTopVisibility();
+
+// Adds a consistent row of social and credential links to every page footer.
+const footerContent = document.querySelector(".footer-content");
+if (footerContent) {
+  const socialRow = document.createElement("section");
+  socialRow.className = "footer-social-row";
+  socialRow.setAttribute("aria-label", "Social and credential links");
+  socialRow.innerHTML = `
+    <p class="footer-social-label">Connect</p>
+    <div class="footer-social-links">
+      <a class="footer-social-link social-github" href="https://github.com/miguelestradam3" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4a10.6 10.6 0 0 0-3.35 20.66c.53.1.73-.23.73-.51v-1.84c-2.97.65-3.6-1.26-3.6-1.26-.48-1.24-1.18-1.57-1.18-1.57-.97-.66.08-.65.08-.65 1.07.07 1.63 1.1 1.63 1.1.95 1.62 2.48 1.15 3.08.88.1-.68.37-1.15.67-1.42-2.37-.27-4.86-1.18-4.86-5.25 0-1.16.42-2.1 1.1-2.84-.11-.27-.48-1.35.1-2.8 0 0 .9-.29 2.92 1.08a10.16 10.16 0 0 1 5.32 0c2.02-1.37 2.92-1.08 2.92-1.08.58 1.45.21 2.53.1 2.8.68.74 1.09 1.68 1.09 2.84 0 4.08-2.49 4.98-4.87 5.25.38.33.72.98.72 1.98v2.94c0 .28.2.62.74.51A10.6 10.6 0 0 0 12 1.4Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <a class="footer-social-link social-linkedin" href="https://www.linkedin.com/in/miguel-estrada-46ba46367/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.35V9h3.414v1.561h.049c.476-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286ZM5.337 7.433a2.062 2.062 0 1 1 0-4.124 2.062 2.062 0 0 1 0 4.124ZM7.119 20.452H3.554V9h3.565v11.452ZM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003Z"/></svg>
+        <span>LinkedIn</span>
+      </a>
+      <a class="footer-social-link social-credly" href="https://www.credly.com/users/miguel-estrada.5cb68721" target="_blank" rel="noopener" aria-label="Credly">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.4 15 3l3.4-.1 1.6 3 3 1.6-.1 3.4 1.1 3.1-2.1 2.7-.7 3.3-3.3.7-2.7 2.1-3.1-1.1-3.1 1.1-2.7-2.1-3.3-.7-.7-3.3L.2 14l1.1-3.1-.1-3.4 3-1.6 1.6-3L9.2 3z" transform="translate(1 0) scale(.92)"/><path d="m8 12.2 2.5 2.5 5.7-5.8" fill="none" stroke="#050505" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+        <span>Credly</span>
+      </a>
+    </div>`;
+  footerContent.appendChild(socialRow);
+}
+
 // Hides the shared loading screen and restores page scrolling.
 window.hidePageLoader = function () {
   if (!pageLoader) return;

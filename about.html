@@ -1,96 +1,240 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="About the Pokédex Explorer and credits for PokéAPI.">
-  <meta name="theme-color" content="#050505">
-  <meta property="og:site_name" content="Pokédex Explorer">
-  <meta name="twitter:card" content="summary">
-  <meta name="apple-mobile-web-app-title" content="Pokédex">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta property="og:title" content="About &amp; Credits | Pokédex">
-  <meta property="og:description" content="About the Pokédex Explorer, with credits to PokéAPI and Pokémon artwork owners.">
-  <meta property="og:type" content="website">
-  <meta name="twitter:title" content="About &amp; Credits | Pokédex">
-  <meta name="twitter:description" content="About the Pokédex Explorer, with credits to PokéAPI and Pokémon artwork owners.">
-  <link rel="icon" href="assets/img/pokeball.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/img/pokeball-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png" sizes="180x180">
-  <link rel="manifest" href="site.webmanifest">
-  <title>About &amp; Credits | Pokédex</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/styles.css">
-  <script defer src="assets/js/about-games.js"></script>
-  <script defer src="assets/js/navigation.js"></script>
-</head>
-<body class="page-loading" data-loading-mode="data">
-  <div class="page-loader" id="pageLoader" role="status" aria-live="polite" aria-label="Loading page">
-    <img src="assets/img/pokeball.svg" alt="" class="page-loader-icon">
-    <p>Loading game versions...</p>
-  </div>
-  <header class="site-header">
-    <a aria-label="Pokédex home" class="brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"><span class="brand-wordmark">Poké<span class="brand-accent">dex</span></span></a>
-    <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button"><span></span><span></span><span></span></button>
-    <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
-      <a href="index.html">Pokémon</a>
-      <a href="games.html">By game</a>
-      <a href="evolutions.html">Evolutions</a>
-      <a class="active" aria-current="page" href="about.html">About</a>
-      <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API Docs ↗</a>
-    </nav>
-  </header>
-  <main class="container about-container">
-    <section class="hero about-hero">
-      <div class="hero-copy">
-        <p class="eyebrow">ABOUT THIS PROJECT</p>
-        <h1>A little more<br><span>about the Pokédex.</span></h1>
-        <p class="hero-description">A fan-made explorer for discovering Pokémon, their details, and the games they appear in.</p>
-      </div>
-      <div aria-hidden="true" class="hero-artwork">
-        <img class="hero-pokemon hero-pokemon-one" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png">
-        <img class="hero-pokemon hero-pokemon-two" alt="" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png">
-        <span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span>
-      </div>
-      <span aria-hidden="true" class="hero-watermark">CREDITS</span>
-    </section>
-    <section class="about-content" aria-labelledby="aboutHeading">
-      <p class="eyebrow">DATA &amp; ATTRIBUTION</p>
-      <h2 id="aboutHeading">Powered by PokéAPI</h2>
-      <p>This explorer uses <strong>PokéAPI</strong>, a free, open RESTful API for Pokémon game data. Pokémon information shown across the Pokédex, detail pages, and game search is retrieved from the API.</p>
-      <div class="about-credit-card">
-        <span class="about-credit-mark" aria-hidden="true">API</span>
-        <div>
-          <h3>PokéAPI</h3>
-          <p>Thank you to the PokéAPI project and its contributors for making this data available to the community.</p>
-          <div class="about-links">
-            <a class="details-button" href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">Visit the API <span aria-hidden="true">↗</span></a>
-            <a class="details-button" href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">Read the documentation <span aria-hidden="true">↗</span></a>
-          </div>
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="About the Pokédex Explorer and credits for PokéAPI." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="summary" name="twitter:card"/>
+    <meta content="Pokédex" name="apple-mobile-web-app-title"/>
+    <meta content="yes" name="apple-mobile-web-app-capable"/>
+    <meta content="About & Credits | Pokédex" property="og:title"/>
+    <meta content="About the Pokédex Explorer, with credits to PokéAPI and Pokémon artwork owners." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <meta content="About & Credits | Pokédex" name="twitter:title"/>
+    <meta content="About the Pokédex Explorer, with credits to PokéAPI and Pokémon artwork owners." name="twitter:description"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <title>
+      About & Credits | Pokédex
+    </title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <script defer="" src="assets/js/about-games.js">
+    </script>
+    <script defer="" src="assets/js/navigation.js">
+    </script>
+  </head>
+  <body class="page-loading" data-loading-mode="data">
+    <div aria-label="Loading page" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>
+        Loading game versions...
+      </p>
+    </div>
+    <header class="site-header" id="top">
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">
+          Poké
+          <span class="brand-accent">
+            dex
+          </span>
+        </span>
+      </a>
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a href="index.html">
+          Pokémon
+        </a>
+        <a href="games.html">
+          By game
+        </a>
+        <a href="evolutions.html">
+          Evolutions
+        </a>
+        <a aria-current="page" class="active" href="about.html">
+          About
+        </a>
+        <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+          API Docs ↗
+        </a>
+      </nav>
+    </header>
+    <main class="container about-container">
+      <section class="hero about-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            ABOUT THIS PROJECT
+          </p>
+          <h1>
+            A little more
+            <br/>
+            <span>
+              about the Pokédex.
+            </span>
+          </h1>
+          <p class="hero-description">
+            A fan-made explorer for discovering Pokémon, their details, and the games they appear in.
+          </p>
         </div>
-      </div>
-      <section class="about-games" aria-labelledby="gameVersionsHeading">
-        <div class="about-games-heading">
-          <div>
-            <p class="eyebrow">FROM THE POKÉAPI VERSION LIST</p>
-            <h2 id="gameVersionsHeading">Games in the API <span class="count-pill" id="versionCount">…</span></h2>
-          </div>
-          <img class="about-games-mascot" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif" alt="Animated Pikachu game sprite" width="80" height="80">
+        <div aria-hidden="true" class="hero-artwork">
+          <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"/>
+          <span class="hero-orbit hero-orbit-one">
+          </span>
+          <span class="hero-orbit hero-orbit-two">
+          </span>
         </div>
-        <p class="about-games-intro">These are the game versions currently returned by PokéAPI. Select a title to open its API record.</p>
-        <div class="about-games-status" id="versionStatus" role="status" aria-live="polite">Loading versions from PokéAPI...</div>
-        <div class="game-version-list" id="gameVersionList" aria-label="Pokémon games included in PokéAPI"></div>
+        <span aria-hidden="true" class="hero-watermark">
+          CREDITS
+        </span>
       </section>
-      <p class="about-note">Pokémon names and artwork are the property of their respective owners. This is a fan-made project and is not affiliated with or endorsed by the Pokémon Company.</p>
-    </section>
-    <p class="api-credit">Data source: <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI v2</a></p>
-  </main>
-  <footer class="pokemon-footer"><div class="footer-content container">
-    <div class="footer-brand-block"><a class="footer-brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"><span class="footer-wordmark">Pokédex</span></a><p>A fan-made Pokédex experience for curious trainers.</p></div>
-    <div class="footer-column"><h3>Explore</h3><a href="index.html">Pokémon database</a><a href="games.html">Pokémon by game</a><a href="about.html">About &amp; credits</a></div>
-    <div class="footer-column"><h3>Resources</h3><a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI v2 ↗</a><a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API documentation ↗</a><a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">Pokémon sprites ↗</a></div>
-  </div><div class="footer-bottom container"><span>Pokédex Explorer · Built with HTML, CSS &amp; JavaScript</span><span>Pokémon names and artwork belong to their respective owners.</span><span>Data provided by <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI</a>.</span></div></footer>
-</body>
+      <section aria-labelledby="aboutHeading" class="about-content">
+        <p class="eyebrow">
+          DATA & ATTRIBUTION
+        </p>
+        <h2 id="aboutHeading">
+          Powered by PokéAPI
+        </h2>
+        <p>
+          This explorer uses
+          <strong>
+            PokéAPI
+          </strong>
+          , a free, open RESTful API for Pokémon game data. Pokémon information shown across the Pokédex, detail pages, and game search is retrieved from the API.
+        </p>
+        <div class="about-credit-card">
+          <span aria-hidden="true" class="about-credit-mark">
+            API
+          </span>
+          <div>
+            <h3>
+              PokéAPI
+            </h3>
+            <p>
+              Thank you to the PokéAPI project and its contributors for making this data available to the community.
+            </p>
+            <div class="about-links">
+              <a class="details-button" href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+                Visit the API
+                <span aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+              <a class="details-button" href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+                Read the documentation
+                <span aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <section aria-labelledby="gameVersionsHeading" class="about-games">
+          <div class="about-games-heading">
+            <div>
+              <p class="eyebrow">
+                FROM THE POKÉAPI VERSION LIST
+              </p>
+              <h2 id="gameVersionsHeading">
+                Games in the API
+                <span class="count-pill" id="versionCount">
+                  …
+                </span>
+              </h2>
+            </div>
+            <img alt="Animated Pikachu game sprite" class="about-games-mascot" height="80" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif" width="80"/>
+          </div>
+          <p class="about-games-intro">
+            These are the game versions currently returned by PokéAPI. Select a title to open its API record.
+          </p>
+          <div aria-live="polite" class="about-games-status" id="versionStatus" role="status">
+            Loading versions from PokéAPI...
+          </div>
+          <div aria-label="Pokémon games included in PokéAPI" class="game-version-list" id="gameVersionList">
+          </div>
+        </section>
+        <p class="about-note">
+          Pokémon names and artwork are the property of their respective owners. This is a fan-made project and is not affiliated with or endorsed by the Pokémon Company.
+        </p>
+      </section>
+      <p class="api-credit">
+        Data source:
+        <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+          PokéAPI v2
+        </a>
+      </p>
+    </main>
+    <footer class="pokemon-footer">
+      <div class="footer-content container">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="index.html">
+            <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+            <span class="footer-wordmark">
+              Pokédex
+            </span>
+          </a>
+          <p>
+            A fan-made Pokédex experience for curious trainers.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Explore
+          </h3>
+          <a href="index.html">
+            Pokémon database
+          </a>
+          <a href="games.html">
+            Pokémon by game
+          </a>
+          <a href="about.html">
+            About & credits
+          </a>
+        </div>
+        <div class="footer-column">
+          <h3>
+            Resources
+          </h3>
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI v2 ↗
+          </a>
+          <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+            API documentation ↗
+          </a>
+          <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+            Pokémon sprites ↗
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom container">
+        <span>
+          Pokédex Explorer · Built with HTML, CSS & JavaScript
+        </span>
+        <span>
+          Pokémon names and artwork belong to their respective owners.
+        </span>
+        <span>
+          Data provided by
+          <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+            PokéAPI
+          </a>
+          .
+        </span>
+      </div>
+    </footer>
+  </body>
 </html>
