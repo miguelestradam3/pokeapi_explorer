@@ -16,10 +16,18 @@ const detailBackLink = document.querySelector(".back-link");
 if (returnUrlParameter) {
   try {
     const returnUrl = new URL(returnUrlParameter, window.location.href);
-    const allowedListingPaths = ["index.html", "games.html", "evolutions.html", "legendary.html"].map(page => new URL(page, window.location.href).pathname);
-    if (returnUrl.origin === window.location.origin && allowedListingPaths.includes(returnUrl.pathname)) {
+    const listingPages = {
+      "index.html": "Pokémon",
+      "games.html": "By game",
+      "evolutions.html": "Evolutions",
+      "legendary.html": "Legendary & Mythical"
+    };
+    const pageName = Object.entries(listingPages).find(([page]) =>
+      new URL(page, window.location.href).pathname === returnUrl.pathname
+    )?.[1];
+    if (returnUrl.origin === window.location.origin && pageName) {
       detailBackLink.href = returnUrl.href;
-      detailBackLink.textContent = "← Back to results";
+      detailBackLink.textContent = `← Back to ${pageName}`;
     }
   } catch (error) {
     // Keeps the normal Pokédex return link if the supplied return URL is invalid.
