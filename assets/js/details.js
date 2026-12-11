@@ -141,7 +141,9 @@ function renderDetails(pokemon, species, evolution) {
   // Defines or stores a value used by the application.
   const moves = buildTagCloud(pokemon.moves.slice(0, 60), item => item.move.name);
   // Defines or stores a value used by the application.
-  const games = buildTagCloud(pokemon.game_indices, item => item.version.name);
+  const games = pokemon.game_indices.length
+    ? `<div class="tag-cloud">${pokemon.game_indices.map(item => `<a class="info-tag evolution-link" href="game-details.html?version=${encodeURIComponent(item.version.name)}&amp;return=${encodeURIComponent(`details.html?id=${pokemon.id}`)}">${escapeHTML(titleCase(item.version.name))} →</a>`).join("")}</div>`
+    : '<p class="flavor-text">No game appearances are listed.</p>';
   // Defines or stores a value used by the application.
   const heldItems = pokemon.held_items.map(item => item.item.name);
   // Defines or stores a value used by the application.

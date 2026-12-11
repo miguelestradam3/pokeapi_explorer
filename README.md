@@ -12,6 +12,8 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 - Shareable listing URLs preserve pagination and active search/filter settings.
 - Individual detail page for every Pokémon.
 - Game appearance page for finding Pokémon recorded in a selected game version.
+- Locations explorer for discovering cities, routes, caves, and other places across game version groups.
+- Filter locations by game version group, with region and area information plus a searchable location list.
 - Evolutions page listing Pokémon that can evolve, including their next forms.
 - Legendary & Mythical page with live species classification, category filtering, and search.
 - About page with the complete, live PokéAPI game-version catalog.
@@ -35,6 +37,7 @@ pokedex-js/
 ├── index.html
 ├── details.html
 ├── games.html
+├── locations.html
 ├── evolutions.html
 ├── legendary.html
 ├── about.html
@@ -54,6 +57,7 @@ pokedex-js/
 │       ├── details.js
 │       ├── evolutions.js
 │       ├── games.js
+│       ├── locations.js
 │       ├── legendary.js
 │       └── navigation.js
 └── README.md
@@ -84,6 +88,10 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | `GET /type/{type}` | Gets Pokémon belonging to a selected type. |
 | `GET /version` | Loads available Pokémon game versions. |
 | `GET /version?limit=1000&offset=0` | Lists all game versions shown on the About page. |
+| `GET /version-group?limit=1000&offset=0` | Loads game version groups for the locations filter. |
+| `GET /version-group/{id}` | Reads the generation and regions associated with a game group. |
+| `GET /region/{id}` | Loads the locations belonging to each selected region. |
+| `GET /location/{id}` | Loads location details, generation game indices, and areas. |
 | `GET /pokemon/{id-or-name}` | Reads version-specific game appearance indices. |
 | `GET /pokemon-species/{id-or-name}` | Loads species details, breeding data, and Legendary/Mythical classifications. |
 | `GET /evolution-chain/{id}` | Loads the Pokémon evolution family. |
@@ -128,3 +136,17 @@ The cards retain the original compact listing appearance, and each card keeps it
 ## Base-stat sorting
 
 The sorting dropdown now includes both highest-to-lowest and lowest-to-highest rankings for all six base stats: HP, Attack, Defense, Special Attack, Special Defense, and Speed. The first time a base-stat ranking is selected, the app loads the required Pokémon records with a limited number of concurrent requests and displays progress. The records are cached, so later stat sorts do not repeat those API requests. Search and type filtering continue to work together with the selected stat ranking.
+
+
+## Locations explorer
+
+The `locations.html` page uses PokéAPI's Locations group. Select a game version group to see the locations associated with its generation and regions. Search can match a location name, area name, or region name. Each location card displays its region, available areas, and a link to the corresponding PokéAPI record.
+
+**Important API detail:** PokéAPI's `Location.game_indices` identify generations, not individual game editions. The game filter therefore selects a version group and matches its generation, while limiting the results to the regions listed by that version group. It cannot reliably distinguish two editions within the same generation (for example, Ruby from Sapphire) because the location resource does not expose edition-specific game indices.
+
+The page caches region and location responses in memory and limits concurrent requests to avoid sending a large burst of requests to the API.
+
+
+### Location details
+
+The Locations explorer now links to a dedicated detail page (`location-details.html?id=LOCATION_ID`). It displays location and region metadata, generation indices, areas, encounter method rates, Pokémon encounters, version-specific encounter chances, and direct PokéAPI record links. A shared full-screen Poké Ball loader is shown while a selected game's locations are being retrieved.

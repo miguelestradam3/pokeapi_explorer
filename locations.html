@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta content="Explore Pokémon world locations across game versions and regions." name="description"/>
+    <meta content="#050505" name="theme-color"/>
+    <meta content="Pokédex Explorer" property="og:site_name"/>
+    <meta content="Pokémon Locations | Pokédex" property="og:title"/>
+    <meta content="Explore cities, routes, caves, and other locations across Pokémon games." property="og:description"/>
+    <meta content="website" property="og:type"/>
+    <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+    <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+    <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+    <link href="site.webmanifest" rel="manifest"/>
+    <title>Pokémon Locations | Pokédex</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="assets/css/styles.css" rel="stylesheet"/>
+    <script defer="" src="assets/js/locations.js"></script>
+    <script defer="" src="assets/js/navigation.js"></script>
+  </head>
+  <body class="page-loading page-locations" data-loading-mode="data">
+    <div aria-label="Loading locations" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+      <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+      <p>Loading Pokémon locations...</p>
+    </div>
+    <header class="site-header" id="top">
+      <a aria-label="Pokédex home" class="brand" href="index.html">
+        <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+        <span class="brand-wordmark">Poké<span class="brand-accent">dex</span></span>
+      </a>
+      <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+        <span></span><span></span><span></span>
+      </button>
+      <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+        <a href="index.html">Pokémon</a>
+        <a href="games.html">By game</a>
+        <a aria-current="page" class="active" href="locations.html">Locations</a>
+        <a href="evolutions.html">Evolutions</a>
+        <a href="legendary.html">Legendary &amp; Mythical</a>
+        <a href="about.html">About</a>
+        <a href="https://pokeapi.co/docs/v2#locations-group" rel="noopener" target="_blank">API Docs ↗</a>
+      </nav>
+    </header>
+    <main class="container">
+      <section class="hero locations-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">EXPLORE THE POKÉMON WORLD</p>
+          <h1>Where will<br/><span>your journey go?</span></h1>
+          <p class="hero-description">Discover cities, routes, caves, and other places found throughout the Pokémon games. Choose a game to explore its locations.</p>
+          <a class="hero-button" href="#locationExplorer">Explore locations <span aria-hidden="true">↓</span></a>
+        </div>
+        <div aria-hidden="true" class="hero-artwork">
+          <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
+          <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
+          <span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span>
+        </div>
+        <span aria-hidden="true" class="hero-watermark">WORLD</span>
+      </section>
+      <section aria-label="Filter Pokémon locations" class="location-toolbar" id="locationExplorer">
+        <label class="filter-control location-game-filter">
+          <span>Pokémon game</span>
+          <select disabled id="locationGameSelect">
+            <option value="">Loading games...</option>
+          </select>
+        </label>
+        <label class="search-box location-search">
+          <span aria-hidden="true">⌕</span>
+          <input autocomplete="off" disabled id="locationSearch" placeholder="Search locations, areas, or regions..." type="search"/>
+        </label>
+      </section>
+      <div class="location-filter-note">
+        <strong>About the game filter:</strong> PokéAPI associates location game indices with generations rather than individual game editions. Selecting a game version group therefore shows locations recorded for its generation and the regions included in that group.
+      </div>
+      <div class="results-heading location-results-heading">
+        <div>
+          <p class="eyebrow">PLACES TO DISCOVER</p>
+          <h2><span id="locationTitle">Choose a game</span><span class="count-pill" id="locationCount">—</span></h2>
+        </div>
+        <p class="page-label" id="locationRegionLabel"></p>
+      </div>
+      <div class="status-message" id="locationStatus" role="status">Choose a game version to load its locations.</div>
+      <section aria-label="Locations in selected game" class="location-grid" id="locationGrid"></section>
+      <p class="api-credit">Location, region, and game data provided by <a href="https://pokeapi.co/" rel="noopener" target="_blank">PokéAPI</a>.</p>
+    </main>
+    <footer class="pokemon-footer">
+      <div class="footer-content container">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="index.html"><img alt="" class="brand-mark" src="assets/img/pokeball.svg"/><span class="footer-wordmark">Pokédex</span></a>
+          <p>A fan-made Pokédex experience for curious trainers. Discover Pokémon and explore the places they visit.</p>
+        </div>
+        <div class="footer-column">
+          <h3>Explore</h3>
+          <a href="index.html">Pokémon database</a><a href="games.html">Pokémon by game</a><a href="locations.html">Pokémon locations</a><a href="evolutions.html">Pokémon that evolve</a><a href="legendary.html">Legendary &amp; Mythical</a><a href="about.html">About &amp; credits</a>
+        </div>
+        <div class="footer-column">
+          <h3>Resources</h3>
+          <a href="https://pokeapi.co/" rel="noopener" target="_blank">PokéAPI ↗</a><a href="https://pokeapi.co/docs/v2#locations-group" rel="noopener" target="_blank">Locations API docs ↗</a><a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">Pokémon sprites ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom container">
+        <span>Pokédex Explorer · Built with HTML, CSS &amp; JavaScript</span>
+        <span>Pokémon names and artwork belong to their respective owners.</span>
+        <span>Data provided by <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">PokéAPI</a>.</span>
+      </div>
+    </footer>
+  </body>
+</html>
