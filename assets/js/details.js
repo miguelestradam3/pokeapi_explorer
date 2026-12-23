@@ -1,0 +1,136 @@
+// Stores the PokéAPI root URL used by the detail page.
+const API_URL = "https://pokeapi.co/api/v2";
+const detailStatus = document.getElementById("detailStatus");
+const pokemonDetail = document.getElementById("pokemonDetail");
+// Reads the Pokémon identifier or name from the page URL.
+const pokemonIdentifier = new URLSearchParams(window.location.search).get("id");
+// Restores the listing URL that opened this detail page when its back link is used.
+const returnUrlParameter = new URLSearchParams(window.location.search).get("return");
+const detailBackLink = document.querySelector(".back-link");
+if (returnUrlParameter) {
+  try {
+    const returnUrl = new URL(returnUrlParameter, window.location.href);
+    const listingPages = {
+      "index.html": "Pokémon",
+      "games.html": "By game",
+      "evolutions.html": "Evolutions",
+      "legendary.html": "Legendary & Mythical"
+    };
+    const pageName = Object.entries(listingPages).find(([page]) =>
+      new URL(page, window.location.href).pathname === returnUrl.pathname
+    )?.[1];
+    if (returnUrl.origin === window.location.origin && pageName) {
+      detailBackLink.href = returnUrl.href;
+      detailBackLink.textContent = `← Back to ${pageName}`;
+    }
+  } catch (error) {
+    // Keeps the normal Pokédex return link if the supplied return URL is invalid.
+  }
+}
+// Retrieves JSON data from an API URL and handles failed requests.
+async function fetchJSON(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`API request failed (${response.status})`);
+  return response.json();
+}
+// Converts API names into readable title text.
+function titleCase(value = "") {
+  return value.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+}
+// Escapes special HTML characters before inserting API-provided text into the page.
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
+}
+// Builds a colored type badge for a Pokémon type.
+function typeBadge(typeName) {
+  return `<span class="type-badge type-${escapeHTML(typeName)}">${escapeHTML(typeName)}</span>`;
+}
+// Finds the English flavor-text entry from a Pokémon species response.
+function getEnglishFlavor(species) {
+  const entry = species.flavor_text_entries?.find(item => item.language.name === "en");
+  return entry ? entry.flavor_text.replace(/[\n\f]/g, " ").replace(/\s+/g, " ") : "No English Pokédex description is available.";
+}
+// Creates a reusable metadata tile.
+function metadataItem(label, value) {
+  return `<div class="metadata-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value ?? "Unknown")}</strong></div>`;
+}
+// Builds the base-stat rows and visual progress bars.
+function buildStats(stats) {
+  return stats.map(item => {
+    const value = item.base_stat;
+    const percentage = Math.min(100, (value / 255) * 100);
+    return `<div class="stat-row"><span>${escapeHTML(item.stat.name.replace("-", " "))}</span><strong>${value}</strong><div class="stat-track"><div class="stat-fill" style="width:${percentage}%"></div></div></div>`;
+  }).join("");
+}
+// Collects available sprite images from the nested sprite response.
+function collectSprites(sprites) {
+  const spriteList = [];
+  const addSprite = (label, url) => { if (url && !spriteList.some(item => item.url === url)) spriteList.push({ label, url }); };
+  addSprite("Front default", sprites.front_default);
+  addSprite("Front shiny", sprites.front_shiny);
+  addSprite("Back default", sprites.back_default);
+  addSprite("Back shiny", sprites.back_shiny);
+  addSprite("Official artwork", sprites.other?.["official-artwork"]?.front_default);
+  addSprite("Dream World", sprites.other?.dream_world?.front_default);
+  addSprite("Home", sprites.other?.home?.front_default);
+  addSprite("Showdown", sprites.other?.showdown?.front_default);
+  return spriteList;
+}
+// Creates a tag cloud from a list of API resource objects.
+function buildTagCloud(items, getName) {
+  if (!items?.length) return '<p class="flavor-text">No data available.</p>';
+  return `<div class="tag-cloud">${items.map(item => `<span class="info-tag">${escapeHTML(getName(item))}</span>`).join("")}</div>`;
+}
+// Creates linked Pokémon names only when this species has an evolution family.
+function buildEvolutionFamily(names) {
+  if (names.length <= 1) return "";
+  const links = names.map(name => `<a class="info-tag evolution-link" href="details.html?id=${encodeURIComponent(name)}" aria-label="View ${escapeHTML(titleCase(name))} details">${escapeHTML(titleCase(name))}</a>`).join("");
+  return `<h3 style="margin-top:24px">Evolution Family</h3><div class="tag-cloud">${links}</div>`;
+}
+// Builds the full Pokémon detail page using Pokémon and species endpoints.
+function renderDetails(pokemon, species, evolution) {
+  const artwork = pokemon.sprites.other?.["official-artwork"]?.front_default || pokemon.sprites.front_default || "";
+  const types = pokemon.types.map(item => typeBadge(item.type.name)).join("");
+  const abilities = buildTagCloud(pokemon.abilities, item => `${item.ability.name}${item.is_hidden ? " (Hidden)" : ""}`);
+  const moves = buildTagCloud(pokemon.moves.slice(0, 60), item => item.move.name);
+  const games = pokemon.game_indices.length
+    ? `<div class="tag-cloud">${pokemon.game_indices.map(item => `<a class="info-tag evolution-link" href="game-details.html?version=${encodeURIComponent(item.version.name)}&amp;return=${encodeURIComponent(`details.html?id=${pokemon.id}`)}">${escapeHTML(titleCase(item.version.name))} →</a>`).join("")}</div>`
+    : '<p class="flavor-text">No game appearances are listed.</p>';
+  const heldItems = pokemon.held_items.map(item => item.item.name);
+  const eggGroups = species.egg_groups.map(item => item.name);
+  const sprites = collectSprites(pokemon.sprites);
+  const evolutionNames = [];
+  const walkEvolution = node => { evolutionNames.push(node.species.name); node.evolves_to.forEach(walkEvolution); };
+  walkEvolution(evolution.chain);
+  const gender = species.gender_rate === -1 ? "Genderless" : `${species.gender_rate * 12.5}% female`;
+  const facts = `<div class="quick-facts"><div class="fact-box"><span>Height</span><strong>${(pokemon.height / 10).toFixed(1)} m</strong></div><div class="fact-box"><span>Weight</span><strong>${(pokemon.weight / 10).toFixed(1)} kg</strong></div><div class="fact-box"><span>Base XP</span><strong>${pokemon.base_experience ?? "—"}</strong></div></div>`;
+  const cry = pokemon.cries?.latest || pokemon.cries?.legacy;
+  const cryPlayer = cry ? `<audio class="cries-audio" controls preload="none" src="${cry}">Your browser does not support audio playback.</audio>` : '<p class="flavor-text">No cry recording available.</p>';
+  pokemonDetail.innerHTML = `<section class="detail-hero"><div class="detail-art"><img src="${artwork}" alt="${escapeHTML(pokemon.name)} official artwork"></div><div><p class="detail-number">NATIONAL DEX #${String(pokemon.id).padStart(4, "0")}</p><h1 class="detail-title">${escapeHTML(pokemon.name)}</h1><div class="type-list">${types}</div><p class="flavor-text">${escapeHTML(getEnglishFlavor(species))}</p>${facts}</div></section><section class="detail-sections"><article class="info-panel"><h3>Base Stats</h3>${buildStats(pokemon.stats)}<div class="metadata-list">${metadataItem("Total base stats", pokemon.stats.reduce((sum, item) => sum + item.base_stat, 0))}</div></article><article class="info-panel"><h3>Abilities</h3>${abilities}<h3 style="margin-top:24px">Physical & Species Data</h3><div class="metadata-list">${metadataItem("Species", species.name)}${metadataItem("Shape", species.shape?.name)}${metadataItem("Color", species.color?.name)}${metadataItem("Habitat", species.habitat?.name)}${metadataItem("Growth rate", species.growth_rate?.name)}${metadataItem("Gender", gender)}${metadataItem("Capture rate", species.capture_rate)}${metadataItem("Base happiness", species.base_happiness)}${metadataItem("Hatch counter", species.hatch_counter)}${metadataItem("Order", pokemon.order)}${metadataItem("Default form", pokemon.is_default)}${metadataItem("Baby", species.is_baby)}${metadataItem("Legendary", species.is_legendary)}${metadataItem("Mythical", species.is_mythical)}</div></article><article class="info-panel"><h3>Training & Breeding</h3><div class="metadata-list">${metadataItem("Base experience", pokemon.base_experience)}${metadataItem("Egg groups", eggGroups.join(", "))}${metadataItem("Effort values", pokemon.stats.filter(item => item.effort > 0).map(item => `${item.stat.name}: ${item.effort}`).join(", ") || "None")}${metadataItem("Held items", heldItems.join(", ") || "None")}</div>${buildEvolutionFamily(evolutionNames)}</article><article class="info-panel"><h3>Pokémon Cries</h3>${cryPlayer}<h3 style="margin-top:24px">Game Appearances</h3>${games}</article><article class="info-panel"><h3>Moves (${pokemon.moves.length})</h3>${moves}<p class="flavor-text">Showing up to 60 moves. Move details are available from the PokéAPI move endpoint.</p></article><article class="info-panel"><h3>Forms & Types History</h3>${buildTagCloud(pokemon.forms, item => item.name)}<h3 style="margin-top:20px">Past Types</h3>${buildTagCloud(pokemon.past_types.flatMap(entry => entry.types), item => item.type.name)}</article><article class="info-panel"><h3>Sprites & Artwork</h3><div class="sprite-gallery">${sprites.map(sprite => `<div class="sprite-tile"><img src="${sprite.url}" alt="${escapeHTML(sprite.label)}" loading="lazy"><span>${escapeHTML(sprite.label)}</span></div>`).join("")}</div></article><article class="info-panel"><h3>Pokémon API Record</h3><div class="metadata-list">${metadataItem("ID", pokemon.id)}${metadataItem("Name", pokemon.name)}${metadataItem("Species URL", species.name)}${metadataItem("Location encounters", pokemon.location_area_encounters ? "Available" : "Not listed")}${metadataItem("Past abilities", pokemon.past_abilities.length)}${metadataItem("Past stats", pokemon.past_stats.length)}${metadataItem("Game indices", pokemon.game_indices.length)}${metadataItem("Move count", pokemon.moves.length)}</div></article></section>`;
+}
+// Loads the Pokémon, its species information, and its evolution chain.
+async function initializeDetails() {
+  if (!pokemonIdentifier) {
+    detailStatus.textContent = "No Pokémon was selected. Return to the Pokédex and choose a Pokémon.";
+    // Clears the shared loading screen after showing the missing-selection message.
+    window.dispatchEvent(new Event("page-data-ready"));
+    return;
+    }
+  // Starts a protected block so errors can be handled safely.
+  try {
+    const pokemon = await fetchJSON(`${API_URL}/pokemon/${encodeURIComponent(pokemonIdentifier.toLowerCase())}`);
+    const species = await fetchJSON(pokemon.species.url);
+    const evolution = await fetchJSON(species.evolution_chain.url);
+    document.title = `${titleCase(pokemon.name)} | Pokédex`;
+    renderDetails(pokemon, species, evolution);
+    detailStatus.classList.add("hidden");
+  } catch (error) {
+    detailStatus.textContent = "Unable to load this Pokémon. Check the name or number and try again.";
+    console.error(error);
+  } finally {
+    // Clears the shared loading screen after details load or an error message is shown.
+    window.dispatchEvent(new Event("page-data-ready"));
+  }
+}
+// Starts loading the selected Pokémon when the detail page opens.
+initializeDetails();

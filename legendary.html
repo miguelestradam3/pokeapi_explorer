@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="Browse Legendary and Mythical Pok&eacute;mon from the Pok&eacute;dex API." name="description"/>
+  <meta content="#050505" name="theme-color"/>
+  <meta content="Pok&eacute;dex Explorer" property="og:site_name"/>
+  <meta content="Legendary &amp; Mythical Pok&eacute;mon | Pok&eacute;dex" property="og:title"/>
+  <meta content="Find Legendary and Mythical Pok&eacute;mon with search and category filters." property="og:description"/>
+  <meta content="website" property="og:type"/>
+  <meta content="summary" name="twitter:card"/>
+  <meta content="Legendary &amp; Mythical Pok&eacute;mon | Pok&eacute;dex" name="twitter:title"/>
+  <meta content="Find Legendary and Mythical Pok&eacute;mon with search and category filters." name="twitter:description"/>
+  <meta content="Pok&eacute;dex" name="apple-mobile-web-app-title"/>
+  <meta content="yes" name="apple-mobile-web-app-capable"/>
+  <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
+  <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+  <link href="site.webmanifest" rel="manifest"/>
+  <title>
+   Legendary &amp; Mythical Pok&eacute;mon | Pok&eacute;dex
+  </title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link crossorigin="" href="https://graphql.pokeapi.co" rel="preconnect"/>
+  <link crossorigin="" href="https://pokeapi.co" rel="preconnect"/>
+  <link crossorigin="" href="https://raw.githubusercontent.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link href="assets/css/styles.css" rel="stylesheet"/>
+  <script defer="" src="assets/js/api-cache.js">
+  </script>
+  <script defer="" src="assets/js/navigation.js">
+  </script>
+  <script defer="" src="assets/js/legendary.js">
+  </script>
+ </head>
+ <body class="page-loading page-special" data-loading-mode="data">
+  <div aria-label="Loading Legendary and Mythical Pok&eacute;mon" aria-live="polite" class="page-loader" id="pageLoader" role="status">
+   <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+   <p>
+    Loading Pok&eacute;mon...
+   </p>
+  </div>
+  <header class="site-header" id="top">
+   <a aria-label="Pok&eacute;dex home" class="brand" href="index.html">
+    <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+    <span class="brand-wordmark">
+     Pok&eacute;
+     <span class="brand-accent">
+      dex
+     </span>
+    </span>
+   </a>
+   <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
+    <span>
+    </span>
+    <span>
+    </span>
+    <span>
+    </span>
+   </button>
+   <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
+    <a href="index.html">
+     Pok&eacute;mon
+    </a>
+    <a href="games.html">
+     By game
+    </a>
+    <a href="locations.html">
+     Locations
+    </a>
+    <a href="evolutions.html">
+     Evolutions
+    </a>
+    <a aria-current="page" class="active" href="legendary.html">
+     Legendary &amp; Mythical
+    </a>
+    <a href="about.html">
+     About
+    </a>
+    <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+     API Docs &nearrow;
+    </a>
+   </nav>
+  </header>
+  <main class="container">
+   <section class="hero">
+    <div class="hero-copy">
+     <p class="eyebrow">
+      RARE &amp; REMARKABLE
+     </p>
+     <h1>
+      Legends of
+      <br/>
+      <span>
+       the Pok&eacute;dex.
+      </span>
+     </h1>
+     <p class="hero-description">
+      Explore Legendary and Mythical Pok&eacute;mon, identified by their species data in Pok&eacute;API.
+     </p>
+     <a class="hero-button" href="#specialExplorer">
+      Explore Pok&eacute;mon
+      <span aria-hidden="true">
+       &darr;
+      </span>
+     </a>
+    </div>
+    <div aria-hidden="true" class="hero-artwork">
+     <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"/>
+     <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/151.png"/>
+     <img alt="" class="hero-pokemon hero-pokemon-three" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/385.png"/>
+     <span class="hero-orbit hero-orbit-one">
+     </span>
+     <span class="hero-orbit hero-orbit-two">
+     </span>
+    </div>
+    <span aria-hidden="true" class="hero-watermark">
+     LEGENDS
+    </span>
+   </section>
+   <section aria-label="Search Legendary and Mythical Pok&eacute;mon" class="toolbar special-toolbar" id="specialExplorer">
+    <label class="search-box">
+     <span aria-hidden="true">
+      &telrec;
+     </span>
+     <input autocomplete="off" disabled="" id="specialSearch" placeholder="Search by Pok&eacute;mon name or number..." type="search"/>
+    </label>
+    <label class="filter-control">
+     <span>
+      Category
+     </span>
+     <select disabled="" id="categoryFilter">
+      <option value="all">
+       Legendary &amp; Mythical
+      </option>
+      <option value="legendary">
+       Legendary
+      </option>
+      <option value="mythical">
+       Mythical
+      </option>
+     </select>
+    </label>
+   </section>
+   <div class="results-heading">
+    <div>
+     <p class="eyebrow">
+      RARE POK&Eacute;MON
+     </p>
+     <h2>
+      <span id="categoryHeading">
+       Legendary &amp; Mythical
+      </span>
+      <span class="count-pill" id="resultCount">
+       &mdash;
+      </span>
+     </h2>
+    </div>
+    <p class="page-label" id="pageLabel">
+    </p>
+   </div>
+   <div class="status-message" id="statusMessage" role="status">
+    Loading species data...
+   </div>
+   <section aria-label="Legendary and Mythical Pok&eacute;mon results" class="pokemon-grid" id="pokemonGrid">
+   </section>
+   <div class="pagination">
+    <button class="button button-secondary" disabled="" id="prevButton">
+     &larr; Previous
+    </button>
+    <button class="button button-primary" disabled="" id="nextButton">
+     Next &rarr;
+    </button>
+   </div>
+   <p class="api-credit">
+    Classification data provided by
+    <a href="https://pokeapi.co/api/v2/pokemon-species/" rel="noopener" target="_blank">
+     Pok&eacute;API
+    </a>
+    .
+   </p>
+  </main>
+  <footer class="pokemon-footer">
+   <div class="footer-content container">
+    <div class="footer-brand-block">
+     <a class="footer-brand" href="index.html">
+      <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+      <span class="footer-wordmark">
+       Pok&eacute;dex
+      </span>
+     </a>
+     <p>
+      A fan-made Pok&eacute;dex experience for curious trainers.
+     </p>
+    </div>
+    <div class="footer-column">
+     <h3>
+      Explore
+     </h3>
+     <a href="index.html">
+      Pok&eacute;mon database
+     </a>
+     <a href="games.html">
+      Pok&eacute;mon by game
+     </a>
+     <a href="locations.html">
+      Pok&eacute;mon locations
+     </a>
+     <a href="evolutions.html">
+      Pok&eacute;mon that evolve
+     </a>
+     <a href="legendary.html">
+      Legendary &amp; Mythical
+     </a>
+     <a href="about.html">
+      About &amp; credits
+     </a>
+    </div>
+    <div class="footer-column">
+     <h3>
+      Resources
+     </h3>
+     <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+      Pok&eacute;API v2 &nearrow;
+     </a>
+     <a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">
+      API documentation &nearrow;
+     </a>
+     <a href="https://github.com/PokeAPI/sprites" rel="noopener" target="_blank">
+      Pok&eacute;mon sprites &nearrow;
+     </a>
+    </div>
+   </div>
+   <div class="footer-bottom container">
+    <span>
+     Pok&eacute;dex Explorer &middot; Built with HTML, CSS &amp; JavaScript
+    </span>
+    <span>
+     Pok&eacute;mon names and artwork belong to their respective owners.
+    </span>
+    <span>
+     Data provided by
+     <a href="https://pokeapi.co/api/v2" rel="noopener" target="_blank">
+      Pok&eacute;API
+     </a>
+     .
+    </span>
+   </div>
+  </footer>
+ </body>
+</html>

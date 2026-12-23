@@ -1,0 +1,159 @@
+// Provides a shared PokéAPI GraphQL client, retryable REST fetcher, and persistent cache.
+(() => {
+  const GRAPHQL_URL = "https://graphql.pokeapi.co/v1beta2";
+  const CACHE_PREFIX = "pokedex_cache_v1:";
+  const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
+  const memoryCache = new Map();
+  const inFlightRequests = new Map();
+
+  // Reads a cached value from memory first, then persistent browser storage when still fresh.
+  function getCached(key, maxAgeMs = DEFAULT_TTL_MS) {
+    const now = Date.now();
+    const memoryEntry = memoryCache.get(key);
+    if (memoryEntry) {
+      if (now - memoryEntry.savedAt <= maxAgeMs) return memoryEntry.data;
+      memoryCache.delete(key);
+    }
+
+    try {
+      const raw = window.localStorage.getItem(`${CACHE_PREFIX}${key}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.savedAt !== "number" || now - parsed.savedAt > maxAgeMs) {
+        window.localStorage.removeItem(`${CACHE_PREFIX}${key}`);
+        return null;
+      }
+      memoryCache.set(key, parsed);
+      return parsed.data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Saves a value in memory and best-effort persistent storage without failing on storage quotas.
+  function setCached(key, data) {
+    const entry = { savedAt: Date.now(), data };
+    memoryCache.set(key, entry);
+    try {
+      window.localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
+    } catch (error) {
+      // Clears older Pokédex cache entries if browser storage is full, then retries once.
+      try {
+        Object.keys(window.localStorage)
+          .filter(storageKey => storageKey.startsWith(CACHE_PREFIX))
+          .forEach(storageKey => window.localStorage.removeItem(storageKey));
+        window.localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
+      } catch (retryError) {
+        // Keeps the value in memory when persistent storage is unavailable.
+      }
+    }
+  }
+
+  // Deduplicates identical concurrent requests and optionally caches the resolved payload.
+  async function loadWithCache(cacheKey, loader, { maxAgeMs = DEFAULT_TTL_MS } = {}) {
+    if (cacheKey) {
+      const cached = getCached(cacheKey, maxAgeMs);
+      if (cached !== null) return cached;
+      if (inFlightRequests.has(cacheKey)) return inFlightRequests.get(cacheKey);
+    }
+
+    const request = Promise.resolve()
+      .then(loader)
+      .then(result => {
+        if (cacheKey && result !== undefined && result !== null) setCached(cacheKey, result);
+        return result;
+      })
+      .finally(() => {
+        if (cacheKey) inFlightRequests.delete(cacheKey);
+      });
+
+    if (cacheKey) inFlightRequests.set(cacheKey, request);
+    return request;
+  }
+
+  // Executes a single PokéAPI GraphQL query with a timeout so callers can fall back to REST quickly.
+  async function queryGraphQL(query, variables = {}, { timeoutMs = 15000 } = {}) {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), timeoutMs) : null;
+
+    try {
+      const response = await fetch(GRAPHQL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+        signal: controller?.signal
+      });
+      if (!response.ok) throw new Error(`PokéAPI GraphQL request failed (${response.status})`);
+      const payload = await response.json();
+      if (payload.errors?.length) {
+        throw new Error(payload.errors.map(error => error.message).join("; "));
+      }
+      return payload.data;
+    } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    }
+  }
+
+  // Fetches JSON from a REST URL and retries transient rate-limit or server errors.
+  async function fetchJSON(url, { attempts = 3 } = {}) {
+    let lastError;
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await fetch(url);
+        if (response.status === 429 || response.status >= 500) {
+          const retryAfter = Number(response.headers.get("Retry-After"));
+          const delay = Number.isFinite(retryAfter) && retryAfter > 0
+            ? retryAfter * 1000
+            : 400 * 2 ** attempt;
+          throw Object.assign(new Error(`PokéAPI request failed (${response.status})`), {
+            retryable: true,
+            delay
+          });
+        }
+        if (!response.ok) throw new Error(`PokéAPI request failed (${response.status})`);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        const canRetry = error.retryable || error instanceof TypeError;
+        if (!canRetry || attempt === attempts - 1) break;
+        await new Promise(resolve => window.setTimeout(resolve, error.delay || 400 * 2 ** attempt));
+      }
+    }
+    throw lastError || new Error("Unable to reach PokéAPI.");
+  }
+
+  // Runs async work over an array while keeping concurrent network requests bounded.
+  async function mapWithConcurrency(items, limit, callback) {
+    const results = new Array(items.length);
+    let nextIndex = 0;
+    const workerCount = Math.max(1, Math.min(limit, items.length));
+
+    async function worker() {
+      while (nextIndex < items.length) {
+        const index = nextIndex++;
+        results[index] = await callback(items[index], index);
+      }
+    }
+
+    if (items.length) {
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    }
+    return results;
+  }
+
+  // Marks initial page data as ready even if navigation.js runs after a fast cached load.
+  function signalPageReady() {
+    window.__pokePageDataReady = true;
+    window.dispatchEvent(new Event("page-data-ready"));
+  }
+
+  window.PokeApiHelper = {
+    getCached,
+    setCached,
+    loadWithCache,
+    queryGraphQL,
+    fetchJSON,
+    mapWithConcurrency,
+    signalPageReady
+  };
+})();
