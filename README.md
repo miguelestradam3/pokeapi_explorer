@@ -36,6 +36,7 @@ A responsive Pokémon browser built with **HTML, CSS, and vanilla JavaScript**, 
 pokedex-js/
 ├── index.html
 ├── details.html
+├── move-details.html
 ├── games.html
 ├── locations.html
 ├── evolutions.html
@@ -58,6 +59,7 @@ pokedex-js/
 │       ├── evolutions.js
 │       ├── games.js
 │       ├── locations.js
+│       ├── move-details.js
 │       ├── legendary.js
 │       └── navigation.js
 └── README.md
@@ -84,6 +86,11 @@ You can also open `index.html` directly in a modern browser, but a local server 
 | --- | --- |
 | `GET /pokemon?limit=2000&offset=0` | Loads the Pokémon name index. |
 | `GET /pokemon/{id-or-name}` | Loads Pokémon details. |
+| `GET /move/{id-or-name}` | Loads a move's stats, effect, history, and translated names. |
+| `GET /move?limit=2000` | Loads move names for search and previous/next links. |
+| `GET /machine/{id}` | Finds the TM, HM, or TR for a move in each game. |
+| `GET /contest-effect/{id}`, `GET /super-contest-effect/{id}` | Loads contest performance. |
+| `GET /type/{type}` | Also shows a move type's effectiveness. |
 | `GET /type` | Loads available Pokémon types. |
 | `GET /type/{type}` | Gets Pokémon belonging to a selected type. |
 | `GET /version` | Loads available Pokémon game versions. |
@@ -104,7 +111,7 @@ Base URL: `https://pokeapi.co/api/v2/`
 
 - PokéAPI is a public, community-maintained REST API. This project only sends GET requests.
 - Search is performed locally against the complete Pokémon name index retrieved from the API.
-- The moves panel displays up to 60 move names to keep the detail page readable. The full move list count is also shown.
+- The moves panel displays up to 60 moves, each linking to `move-details.html?move=NAME`, to keep the detail page readable. The full move list count is also shown.
 - Pokémon height is converted from decimetres to metres, and weight from hectograms to kilograms.
 - Some species fields are optional and may be unavailable for certain Pokémon.
 - Pokémon names and artwork are trademarks and/or property of their respective owners. This project is an educational, non-commercial API client.

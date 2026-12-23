@@ -3129,3 +3129,14 @@ html {
     min-height: 210px;
   }
 }
+
+/* Move details: search box, previous and next links, and long panels. */
+.move-search { display: flex; gap: 8px; margin: 16px 0 12px; }
+.move-search input { flex: 1; min-width: 0; padding: 11px 14px; border: 1px solid #ddd; border-radius: 2px; background: #fff; }
+.move-search button { padding: 11px 20px; border: 0; border-radius: 2px; color: #fff; background: #111; font-weight: 800; }
+.move-search button:hover, .move-search button:focus-visible { background: #e53935; }
+.move-pager { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.move-wide { grid-column: 1 / -1; }
+.move-scroll { max-height: 420px; overflow-y: auto; }
+.move-scroll p { margin: 4px 0 0; font-size: .85rem; }
+.info-panel h4 { margin: 18px 0 8px; font-size: .85rem; font-weight: 900; }
