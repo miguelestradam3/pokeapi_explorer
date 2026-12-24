@@ -98,7 +98,10 @@ function buildEvolutionFamily(names) {
 function renderDetails(pokemon, species, evolution) {
   const artwork = pokemon.sprites.other?.["official-artwork"]?.front_default || pokemon.sprites.front_default || "";
   const types = pokemon.types.map(item => typeBadge(item.type.name)).join("");
-  const abilities = buildTagCloud(pokemon.abilities, item => `${item.ability.name}${item.is_hidden ? " (Hidden)" : ""}`);
+  const abilityReturn = encodeURIComponent(`details.html${window.location.search}`);
+  const abilities = pokemon.abilities.length
+    ? `<div class="tag-cloud">${pokemon.abilities.map(item => `<a class="info-tag evolution-link" href="ability-details.html?ability=${encodeURIComponent(item.ability.name)}&amp;return=${abilityReturn}">${escapeHTML(titleCase(item.ability.name))}${item.is_hidden ? " (Hidden)" : ""}</a>`).join("")}</div>`
+    : '<p class="flavor-text">No abilities are listed.</p>';
   const moves = buildMoveLinks(pokemon.moves.slice(0, 60));
   const games = pokemon.game_indices.length
     ? `<div class="tag-cloud">${pokemon.game_indices.map(item => `<a class="info-tag evolution-link" href="game-details.html?version=${encodeURIComponent(item.version.name)}&amp;return=${encodeURIComponent(`details.html?id=${pokemon.id}`)}">${escapeHTML(titleCase(item.version.name))} →</a>`).join("")}</div>`

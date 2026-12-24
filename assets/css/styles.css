@@ -3140,3 +3140,12 @@ html {
 .move-scroll { max-height: 420px; overflow-y: auto; }
 .move-scroll p { margin: 4px 0 0; font-size: .85rem; }
 .info-panel h4 { margin: 18px 0 8px; font-size: .85rem; font-weight: 900; }
+
+
+/* Ability details: richer API response presentation */
+.ability-entry-list { display: grid; gap: 14px; }
+.ability-entry { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.ability-entry h4 { margin: 0 0 9px; font-size: .95rem; font-weight: 900; }
+.ability-entry p { margin: 0 0 9px; line-height: 1.65; white-space: pre-line; }
+.ability-entry p:last-child { margin-bottom: 0; }
+.metadata-item a { color: var(--accent-color, #115478); }
