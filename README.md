@@ -111,7 +111,8 @@ Base URL: `https://pokeapi.co/api/v2/`
 
 - PokéAPI is a public, community-maintained REST API. This project only sends GET requests.
 - Search is performed locally against the complete Pokémon name index retrieved from the API.
-- The moves panel displays up to 60 moves, each linking to `move-details.html?move=NAME`, to keep the detail page readable. The full move list count is also shown.
+- The moves panel shows 60 moves at first, with a button to show the rest. Each links to `move-details.html?move=NAME`.
+- The Pokémon, move, and ability detail pages save API responses in the browser for up to a day. The full move list count is also shown.
 - Pokémon height is converted from decimetres to metres, and weight from hectograms to kilograms.
 - Some species fields are optional and may be unavailable for certain Pokémon.
 - Pokémon names and artwork are trademarks and/or property of their respective owners. This project is an educational, non-commercial API client.

@@ -3149,3 +3149,15 @@ html {
 .ability-entry p { margin: 0 0 9px; line-height: 1.65; white-space: pre-line; }
 .ability-entry p:last-child { margin-bottom: 0; }
 .metadata-item a { color: var(--accent-color, #115478); }
+
+/* Pokémon moves: collapsed preview and the button that expands it. */
+.moves-collapsed > :nth-child(n+61) { display: none; }
+.moves-toggle { margin-top: 14px; padding: 10px 18px; border: 0; border-radius: 2px; color: #fff; background: #111; font-weight: 800; }
+.moves-toggle:hover, .moves-toggle:focus-visible { background: #e53935; }
+
+/* Rounded buttons everywhere outside the header and footer, matching the header's pill shape.
+   !important lets this one rule replace the square corners set by the earlier page styles. */
+button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .game-version-chip,
+.location-api-link, .game-details-api-link, .move-search input {
+  border-radius: 999px !important;
+}

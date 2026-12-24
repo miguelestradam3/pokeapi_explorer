@@ -20,14 +20,18 @@ if (returnUrl) {
   }
 }
 
+// Retrieves a JSON resource, reusing a saved copy for up to a day.
 async function fetchJSON(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`PokéAPI request failed (${response.status})`);
-  return response.json();
+  return window.PokeApiHelper.loadWithCache(`detail_v1:${url}`, async () => window.PokeApiHelper.fetchJSON(url));
 }
 
 function titleCase(value = "") {
   return String(value).replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+// Formats a generation slug with its Roman numeral in capitals, such as "Generation III".
+function generationLabel(value) {
+  return `Generation ${value.replace("generation-", "").toUpperCase()}`;
 }
 
 function escapeHTML(value = "") {
@@ -117,7 +121,7 @@ function renderAbility(ability) {
         <h1 class="detail-title">${escapeHTML(titleCase(ability.name))}</h1>
         <p class="flavor-text">${escapeHTML(englishEffect?.short_effect || englishEffect?.effect || "No English summary is available.")}</p>
         <div class="quick-facts">
-          <div class="fact-box"><span>Introduced</span><strong>${escapeHTML(titleCase(generation?.name || "Unknown"))}</strong></div>
+          <div class="fact-box"><span>Introduced</span><strong>${escapeHTML(generation ? generationLabel(generation.name) : "Unknown")}</strong></div>
           <div class="fact-box"><span>Pokémon</span><strong>${pokemon.length}</strong></div>
           <div class="fact-box"><span>Hidden users</span><strong>${hiddenCount}</strong></div>
           <div class="fact-box"><span>Main series</span><strong>${ability.is_main_series ? "Yes" : "No"}</strong></div>
@@ -133,7 +137,7 @@ function renderAbility(ability) {
         metadataItem("API name / slug", ability.name),
         metadataItem("Display name (English)", ability.names?.find(item => item.language?.name === "en")?.name || titleCase(ability.name)),
         metadataItem("Main series ability", ability.is_main_series ? "Yes" : "No"),
-        metadataItem("Generation introduced", generation ? titleCase(generation.name) : "Not provided"),
+        metadataItem("Generation introduced", generation ? generationLabel(generation.name) : "Not provided"),
         metadataItem("Generation resource", generation ? resourceLink(generation, "Open generation endpoint ↗") : "Not provided", { html: true }),
         metadataItem("Number of localized names", ability.names?.length ?? 0),
         metadataItem("Number of effect descriptions", ability.effect_entries?.length ?? 0),
@@ -149,7 +153,7 @@ function renderAbility(ability) {
 async function initializeAbility() {
   if (!abilityIdentifier) {
     abilityDetailStatus.textContent = "No ability was selected. Return to a Pokémon profile and choose an ability.";
-    window.dispatchEvent(new Event("page-data-ready"));
+    window.PokeApiHelper.signalPageReady();
     return;
   }
   try {
@@ -161,7 +165,7 @@ async function initializeAbility() {
     abilityDetailStatus.textContent = "Unable to load this ability. Check its name and try again.";
     console.error(error);
   } finally {
-    window.dispatchEvent(new Event("page-data-ready"));
+    window.PokeApiHelper.signalPageReady();
   }
 }
 

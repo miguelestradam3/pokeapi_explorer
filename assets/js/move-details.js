@@ -20,11 +20,14 @@ if (returnUrl) {
   }
 }
 
-// Retrieves a JSON resource and reports unsuccessful API responses.
+// Drops the large Pokémon list this page never reads, so more responses fit in browser storage.
+function trimResponse(data) {
+  delete data.learned_by_pokemon;
+  return data;
+}
+// Retrieves a JSON resource, reusing a saved copy for up to a day.
 async function fetchJSON(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`PokéAPI request failed (${response.status})`);
-  return response.json();
+  return window.PokeApiHelper.loadWithCache(`detail_v1:${url}`, async () => trimResponse(await window.PokeApiHelper.fetchJSON(url)));
 }
 
 // Converts API slugs into readable labels.
@@ -260,7 +263,7 @@ function renderMove(move) {
 async function initializeMoveDetails() {
   if (!moveIdentifier) {
     moveDetailStatus.textContent = "No move was selected. Open a Pokémon profile and choose one of its moves.";
-    window.dispatchEvent(new Event("page-data-ready"));
+    window.PokeApiHelper.signalPageReady();
     loadMoveIndex();
     return;
   }
@@ -274,7 +277,7 @@ async function initializeMoveDetails() {
     console.error(error);
     loadMoveIndex();
   } finally {
-    window.dispatchEvent(new Event("page-data-ready"));
+    window.PokeApiHelper.signalPageReady();
   }
 }
 

@@ -125,7 +125,7 @@ function renderArea(area) {
 }
 function renderLocation(location, region, areas) {
   areaEncountersMap.clear();
-  const generationTags = (location.game_indices || []).map(item => ({name: titleCase(item.generation?.name || "Unknown generation")}));
+  const generationTags = (location.game_indices || []).map(item => ({name: item.generation ? `Generation ${item.generation.name.replace("generation-", "").toUpperCase()}` : "Unknown generation"}));
   const regionName = getEnglishName(region?.names) || titleCase(region?.name || location.region?.name || "Unknown region");
   const names = getEnglishName(location.names);
   titleElement.textContent = titleCase(location.name);
