@@ -17,6 +17,9 @@ if (backToLocationsLink && returnUrl) {
     const parsedReturnUrl = new URL(returnUrl, window.location.href);
     if (parsedReturnUrl.origin === window.location.origin && parsedReturnUrl.pathname.endsWith("/locations.html")) {
       backToLocationsLink.href = parsedReturnUrl.href;
+    } else if (parsedReturnUrl.origin === window.location.origin && parsedReturnUrl.pathname.endsWith("/details.html")) {
+      backToLocationsLink.href = parsedReturnUrl.href;
+      backToLocationsLink.textContent = "← Back to Pokémon details";
     }
   } catch (error) {
     console.warn("Could not restore the previous locations explorer URL.", error);

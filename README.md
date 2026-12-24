@@ -28,7 +28,7 @@ An internet connection is required, because Pokémon data, images, fonts, and Bo
 - **Legendary & Mythical:** filter and search these special Pokémon.
 
 ### Detail pages
-- **Pokémon:** types, color-coded base stats, abilities, moves, sprites, cries, game appearances, species and breeding data, and the evolution family.
+- **Pokémon:** types, weaknesses, color-coded base stats, abilities, moves, sprites, cries, game appearances, encounter locations, species and breeding data, and the evolution family.
 - **Moves:** power, accuracy, PP, effect, type effectiveness, TMs, contest data, past values, translated names, and in-game descriptions. Includes move search and previous/next buttons.
 - **Abilities:** effect descriptions, translated names, and every Pokémon that can have the ability.
 - **Games and locations:** version, generation, region, area, and encounter information.

@@ -3161,3 +3161,9 @@ button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .ga
 .location-api-link, .game-details-api-link, .move-search input {
   border-radius: 999px !important;
 }
+
+/* Pokémon encounter places: a scrollable list, since some Pokémon appear in many areas. */
+.encounter-list { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; }
+.encounter-list p { margin: 4px 0 0; font-size: .85rem; }
+.encounter-name a { color: #111; text-decoration: underline; }
+.encounter-name a:hover, .encounter-name a:focus-visible { color: #e53935; }

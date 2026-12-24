@@ -152,14 +152,21 @@
       </span>
      </h2>
     </div>
-    <p class="page-label" id="locationRegionLabel">
+    <div>
+     <p class="page-label" id="locationRegionLabel">
     </p>
+     <p class="page-label" id="pageLabel"></p>
+    </div>
    </div>
    <div class="status-message" id="locationStatus" role="status">
     Choose a game version to load its locations.
    </div>
    <section aria-label="Locations in selected game" class="location-grid" id="locationGrid">
    </section>
+   <div class="pagination">
+    <button class="button button-secondary" disabled="" id="prevButton">&larr; Previous</button>
+    <button class="button button-primary" disabled="" id="nextButton">Next &rarr;</button>
+   </div>
    <p class="api-credit">
     Location, region, and game data provided by
     <a href="https://pokeapi.co/" rel="noopener" target="_blank">

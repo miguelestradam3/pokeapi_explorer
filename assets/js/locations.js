@@ -21,6 +21,14 @@ let allLocations = [];
 let visibleLocations = [];
 let requestSequence = 0;
 
+// Pagination matches the other listing pages.
+const PAGE_SIZE = 24;
+const pageLabel = document.getElementById("pageLabel");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+let currentPage = 1;
+let pendingPage = Number.parseInt(initialLocationParams.get("page"), 10) || 1;
+
 // Converts API slugs into readable labels.
 function formatName(value) {
   return value
@@ -296,6 +304,8 @@ async function loadLocationsForGame(versionGroupUrl, sequence) {
     searchInput.disabled = false;
     searchInput.value = pendingSearchQuery;
     pendingSearchQuery = "";
+    currentPage = pendingPage;
+    pendingPage = 1;
     applySearch();
 
     // Restore the visitor to the same position after the filtered cards render.
@@ -364,18 +374,12 @@ function createLocationCard(location) {
     areaList.appendChild(noAreas);
   }
 
-  const apiLink = document.createElement("a");
-  apiLink.className = "location-api-link";
-  apiLink.href = `${API_BASE}/location/${location.id}/`;
-  apiLink.target = "_blank";
-  apiLink.rel = "noopener";
-  apiLink.textContent = "View API record ↗";
-
   const detailsLink = document.createElement("a");
   detailsLink.className = "details-button location-details-button";
   const returnUrl = new URL("locations.html", window.location.href);
   if (gameSelect.value) returnUrl.searchParams.set("game", gameSelect.value);
   if (searchInput.value.trim()) returnUrl.searchParams.set("q", searchInput.value.trim());
+  if (currentPage > 1) returnUrl.searchParams.set("page", String(currentPage));
   returnUrl.searchParams.set("scroll", String(Math.round(window.scrollY)));
   const detailsUrl = new URL("location-details.html", window.location.href);
   detailsUrl.searchParams.set("id", location.id);
@@ -383,7 +387,7 @@ function createLocationCard(location) {
   detailsLink.href = detailsUrl.href;
   detailsLink.textContent = "Explore location";
 
-  card.append(top, heading, region, areaHeading, areaList, detailsLink, apiLink);
+  card.append(top, heading, region, areaHeading, areaList, detailsLink);
   return card;
 }
 
@@ -409,14 +413,22 @@ function renderLocations() {
   locationGrid.replaceChildren();
   countElement.textContent = visibleLocations.length.toLocaleString();
 
-  visibleLocations.forEach(location => {
+  const totalPages = Math.max(1, Math.ceil(visibleLocations.length / PAGE_SIZE));
+  currentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = visibleLocations.slice(start, start + PAGE_SIZE);
+  pageLabel.textContent = visibleLocations.length ? `Page ${currentPage} of ${totalPages}` : "";
+  prevButton.disabled = currentPage === 1;
+  nextButton.disabled = currentPage === totalPages;
+
+  pageItems.forEach(location => {
     locationGrid.appendChild(createLocationCard(location));
   });
 
   if (allLocations.length && !visibleLocations.length) {
     statusElement.textContent = "No locations match your search. Try another name.";
   } else if (visibleLocations.length) {
-    statusElement.textContent = `Showing ${visibleLocations.length.toLocaleString()} locations.`;
+    statusElement.textContent = `Showing ${start + 1}–${start + pageItems.length} of ${visibleLocations.length.toLocaleString()} locations.`;
   }
 }
 
@@ -428,6 +440,8 @@ gameSelect.addEventListener("change", () => {
   visibleLocations = [];
   searchInput.value = "";
   pendingSearchQuery = "";
+  pendingPage = 1;
+  resetPagination();
   locationGrid.replaceChildren();
   regionLabel.textContent = "";
 
@@ -443,7 +457,27 @@ gameSelect.addEventListener("change", () => {
 });
 
 // Updates the visible cards as the visitor types.
-searchInput.addEventListener("input", applySearch);
+searchInput.addEventListener("input", () => {
+  currentPage = 1;
+  applySearch();
+});
+
+// Clears the page position while a new set of locations loads.
+function resetPagination() {
+  currentPage = 1;
+  pageLabel.textContent = "";
+  prevButton.disabled = true;
+  nextButton.disabled = true;
+}
+
+// Moves between result pages and returns to the top of the list.
+function changePage(step) {
+  currentPage += step;
+  renderLocations();
+  document.querySelector(".location-results-heading").scrollIntoView({ behavior: "smooth" });
+}
+prevButton.addEventListener("click", () => changePage(-1));
+nextButton.addEventListener("click", () => changePage(1));
 
 // Loads game choices when the page opens.
 async function initializeLocationsPage() {
