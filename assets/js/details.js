@@ -161,11 +161,24 @@ function describeEvolution(detail, fromName) {
     detail.required_pokemon_form && detail.required_pokemon_form.name !== fromName && `(from ${name(detail.required_pokemon_form)})`,
     detail.evolved_pokemon_form && detail.evolved_pokemon_form.name.includes("-") && `(becomes ${name(detail.evolved_pokemon_form)})`
   ].filter(Boolean);
-  return [action, ...conditions].join(" ");
+  // Item methods always state a level, including when there is no minimum.
+  const levelNote = (detail.item || detail.held_item) && !detail.min_level ? " (no minimum level)" : "";
+  return [action, ...conditions].join(" ") + levelNote;
 }
-// Shows the picture of an item needed to evolve.
+// Builds the address of an item's page, keeping this profile's address for the back link.
+function itemLink(item) {
+  return `item-details.html?item=${encodeURIComponent(item.name)}&amp;return=${encodeURIComponent(`details.html${window.location.search}`)}`;
+}
+// Turns the item names inside an evolution method into links.
+function linkItemNames(text, items) {
+  return items.reduce((html, item) => {
+    const label = escapeHTML(titleCase(item.name));
+    return html.replace(label, `<a href="${itemLink(item)}">${label}</a>`);
+  }, escapeHTML(text));
+}
+// Shows the picture of an item needed to evolve, which also opens its page.
 function evolutionItemImage(item) {
-  return `<img class="evolution-item" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(item.name)}.png" alt="" width="30" height="30" loading="lazy" onerror="this.hidden=true">`;
+  return `<a href="${itemLink(item)}" aria-label="View ${escapeHTML(titleCase(item.name))} details"><img class="evolution-item" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(item.name)}.png" alt="" width="30" height="30" loading="lazy" onerror="this.hidden=true"></a>`;
 }
 // Builds one card for each step of the evolution family.
 function buildEvolutionRequirements(chain) {
@@ -178,7 +191,7 @@ function buildEvolutionRequirements(chain) {
       const items = [detail.item, detail.held_item].filter(Boolean);
       methods.set(describeEvolution(detail, node.species.name), items);
     });
-    const lines = [...methods].map(([text, items]) => `<p>${items.map(evolutionItemImage).join("")}<span>${escapeHTML(text)}</span></p>`).join("");
+    const lines = [...methods].map(([text, items]) => `<p>${items.map(evolutionItemImage).join("")}<span>${linkItemNames(text, items)}</span></p>`).join("");
     steps.push(`<div class="metadata-item evolution-step"><strong>${speciesLink(node.species)} → ${speciesLink(next.species)}</strong>${lines || "<p>No requirement is listed.</p>"}</div>`);
     walk(next);
   });

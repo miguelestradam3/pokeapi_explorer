@@ -3150,3 +3150,9 @@ button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .ga
 .evolution-step a { color: #111; text-decoration: underline; }
 .evolution-step p { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: .85rem; }
 .evolution-step p span { text-transform: none; font-size: .85rem; color: #333; font-weight: 600; letter-spacing: 0; margin: 0; }
+.evolution-step p span a:hover, .evolution-step p span a:focus-visible { color: #e53935; }
+/* Item details page. */
+.item-art { image-rendering: pixelated; }
+.item-effect { white-space: pre-line; }
+.effect-list { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
+.effect-list li { margin-bottom: 4px; }

@@ -30,6 +30,7 @@ An internet connection is required, because Pokémon data, images, fonts, and Bo
 ### Detail pages
 - **Pokémon:** types, weaknesses, color-coded base stats, abilities, moves, sprites, cries, game appearances, encounter locations, evolution requirements, species and breeding data, and the evolution family.
 - **Moves:** power, accuracy, PP, effect, type effectiveness, TMs, contest data, past values, translated names, and in-game descriptions. Includes move search and previous/next buttons.
+- **Items:** every field PokéAPI provides, including effects, prices, attributes, descriptions by game, translated names, and wild Pokémon that hold the item. Open one from a Pokémon's evolution requirements.
 - **Abilities:** effect descriptions, translated names, and every Pokémon that can have the ability.
 - **Games and locations:** version, generation, region, area, and encounter information.
 
@@ -58,6 +59,7 @@ These cutoffs are design choices. They are not rankings calculated from all Pok�
 | `details.html?id=NAME_OR_NUMBER` | Pokémon details |
 | `move-details.html?move=NAME` | Move details |
 | `ability-details.html?ability=NAME` | Ability details |
+| `item-details.html?item=NAME` | Item details |
 | `games.html` | Pokémon by game or region |
 | `game-details.html?version=NAME` | Game version details |
 | `locations.html` | Location explorer |
