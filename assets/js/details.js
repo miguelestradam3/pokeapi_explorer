@@ -122,6 +122,70 @@ function buildEvolutionFamily(names) {
   const links = names.map(name => `<a class="info-tag evolution-link" href="details.html?id=${encodeURIComponent(name)}" aria-label="View ${escapeHTML(titleCase(name))} details">${escapeHTML(titleCase(name))}</a>`).join("");
   return `<h3 style="margin-top:24px">Evolution Family</h3><div class="tag-cloud">${links}</div>`;
 }
+// Describes one way to evolve in plain words, from the conditions PokéAPI lists.
+function describeEvolution(detail, fromName) {
+  const name = resource => titleCase(resource.name);
+  const trigger = detail.trigger?.name;
+  let action;
+  if (trigger === "level-up") action = detail.min_level ? `Reach level ${detail.min_level}` : "Level up";
+  else if (trigger === "use-item") action = detail.item ? `Use a ${name(detail.item)}` : "Use an item";
+  else if (trigger === "trade") action = "Trade";
+  else action = titleCase(trigger || "Special condition");
+  const conditions = [
+    trigger !== "level-up" && detail.min_level && `at level ${detail.min_level} or higher`,
+    trigger !== "use-item" && detail.item && `with a ${name(detail.item)}`,
+    detail.held_item && `while holding a ${name(detail.held_item)}`,
+    detail.min_happiness && `with friendship of at least ${detail.min_happiness}`,
+    detail.min_affection && `with affection of at least ${detail.min_affection}`,
+    detail.min_beauty && `with beauty of at least ${detail.min_beauty}`,
+    detail.time_of_day && (detail.time_of_day === "day" || detail.time_of_day === "night" ? `during the ${detail.time_of_day}` : `at ${titleCase(detail.time_of_day)}`),
+    detail.location && `at ${name(detail.location)}`,
+    detail.region && `in the ${name(detail.region)} region`,
+    detail.known_move && `knowing the move ${name(detail.known_move)}`,
+    detail.known_move_type && `knowing a ${name(detail.known_move_type)}-type move`,
+    detail.used_move && `after using ${name(detail.used_move)}${detail.min_move_count ? ` ${detail.min_move_count} times` : ""}`,
+    detail.min_steps && `after walking ${detail.min_steps} steps with it`,
+    detail.min_damage_taken && `after taking at least ${detail.min_damage_taken} damage`,
+    detail.party_species && `with ${name(detail.party_species)} in your party`,
+    detail.party_type && `with a ${name(detail.party_type)}-type Pokémon in your party`,
+    detail.trade_species && `for a ${name(detail.trade_species)}`,
+    detail.gender === 1 && "(female only)",
+    detail.gender === 2 && "(male only)",
+    detail.relative_physical_stats === 1 && "with Attack higher than Defense",
+    detail.relative_physical_stats === -1 && "with Defense higher than Attack",
+    detail.relative_physical_stats === 0 && "with Attack equal to Defense",
+    detail.needs_overworld_rain && "while it is raining",
+    detail.turn_upside_down && "while holding the console upside down",
+    detail.near_special_rock && "near a special rock",
+    detail.needs_multiplayer && "during multiplayer",
+    detail.required_pokemon_form && detail.required_pokemon_form.name !== fromName && `(from ${name(detail.required_pokemon_form)})`,
+    detail.evolved_pokemon_form && detail.evolved_pokemon_form.name.includes("-") && `(becomes ${name(detail.evolved_pokemon_form)})`
+  ].filter(Boolean);
+  return [action, ...conditions].join(" ");
+}
+// Shows the picture of an item needed to evolve.
+function evolutionItemImage(item) {
+  return `<img class="evolution-item" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/${encodeURIComponent(item.name)}.png" alt="" width="30" height="30" loading="lazy" onerror="this.hidden=true">`;
+}
+// Builds one card for each step of the evolution family.
+function buildEvolutionRequirements(chain) {
+  const speciesLink = species => `<a href="details.html?id=${encodeURIComponent(species.url?.split("/").filter(Boolean).pop() || species.name)}">${escapeHTML(titleCase(species.name))}</a>`;
+  const steps = [];
+  const walk = node => node.evolves_to.forEach(next => {
+    // Different games can list the same method twice, so identical lines are merged.
+    const methods = new Map();
+    (next.evolution_details || []).forEach(detail => {
+      const items = [detail.item, detail.held_item].filter(Boolean);
+      methods.set(describeEvolution(detail, node.species.name), items);
+    });
+    const lines = [...methods].map(([text, items]) => `<p>${items.map(evolutionItemImage).join("")}<span>${escapeHTML(text)}</span></p>`).join("");
+    steps.push(`<div class="metadata-item evolution-step"><strong>${speciesLink(node.species)} → ${speciesLink(next.species)}</strong>${lines || "<p>No requirement is listed.</p>"}</div>`);
+    walk(next);
+  });
+  walk(chain);
+  if (!steps.length) return '<p class="flavor-text">This Pokémon does not evolve.</p>';
+  return `<p class="flavor-text">When more than one method is shown, they come from different games or forms.</p><div class="evolution-steps">${steps.join("")}</div>`;
+}
 // Multiplies each attacking type's damage across all of the Pokémon's own types.
 function findWeaknesses(typeRecords) {
   const multipliers = {};
@@ -205,7 +269,7 @@ function renderDetails(pokemon, species, evolution) {
   const facts = `<div class="quick-facts"><div class="fact-box"><span>Height</span><strong>${(pokemon.height / 10).toFixed(1)} m</strong></div><div class="fact-box"><span>Weight</span><strong>${(pokemon.weight / 10).toFixed(1)} kg</strong></div><div class="fact-box"><span>Base XP</span><strong>${pokemon.base_experience ?? "—"}</strong></div></div>`;
   const cry = pokemon.cries?.latest || pokemon.cries?.legacy;
   const cryPlayer = cry ? `<audio class="cries-audio" controls preload="none" src="${cry}">Your browser does not support audio playback.</audio>` : '<p class="flavor-text">No cry recording available.</p>';
-  pokemonDetail.innerHTML = `<section class="detail-hero"><div class="detail-art"><img src="${artwork}" alt="${escapeHTML(pokemon.name)} official artwork"></div><div><p class="detail-number">NATIONAL DEX #${String(pokemon.id).padStart(4, "0")}</p><h1 class="detail-title">${escapeHTML(pokemon.name)}</h1><div class="type-list">${types}</div><p class="flavor-text">${escapeHTML(getEnglishFlavor(species))}</p>${facts}</div></section><section class="detail-sections"><article class="info-panel"><h3>Base Stats</h3>${buildStats(pokemon.stats)}<div class="metadata-list">${metadataItem("Total base stats", pokemon.stats.reduce((sum, item) => sum + item.base_stat, 0))}</div></article><article class="info-panel"><h3>Weaknesses</h3><p class="flavor-text">Attack types that deal extra damage, based on its type combination.</p><div id="weaknesses"><p class="flavor-text">Loading...</p></div></article><article class="info-panel"><h3>Abilities</h3>${abilities}<h3 style="margin-top:24px">Physical & Species Data</h3><div class="metadata-list">${metadataItem("Species", species.name)}${metadataItem("Shape", species.shape?.name)}${metadataItem("Color", species.color?.name)}${metadataItem("Habitat", species.habitat?.name)}${metadataItem("Growth rate", species.growth_rate?.name)}${metadataItem("Gender", gender)}${metadataItem("Capture rate", species.capture_rate)}${metadataItem("Base happiness", species.base_happiness)}${metadataItem("Hatch counter", species.hatch_counter)}${metadataItem("Order", pokemon.order)}${metadataItem("Default form", pokemon.is_default)}${metadataItem("Baby", species.is_baby)}${metadataItem("Legendary", species.is_legendary)}${metadataItem("Mythical", species.is_mythical)}</div></article><article class="info-panel"><h3>Training & Breeding</h3><div class="metadata-list">${metadataItem("Base experience", pokemon.base_experience)}${metadataItem("Egg groups", eggGroups.join(", "))}${metadataItem("Effort values", pokemon.stats.filter(item => item.effort > 0).map(item => `${item.stat.name}: ${item.effort}`).join(", ") || "None")}${metadataItem("Held items", heldItems.join(", ") || "None")}</div>${buildEvolutionFamily(evolutionNames)}</article><article class="info-panel"><h3>Pokémon Cries</h3>${cryPlayer}<h3 style="margin-top:24px">Game Appearances</h3>${games}</article><article class="info-panel"><h3>Moves (${pokemon.moves.length})</h3>${moves}<p class="flavor-text">Select a move to see its details.</p></article><article class="info-panel"><h3>Forms & Types History</h3>${buildTagCloud(pokemon.forms, item => item.name)}<h3 style="margin-top:20px">Past Types</h3>${buildTagCloud(pokemon.past_types.flatMap(entry => entry.types), item => item.type.name)}</article><article class="info-panel"><h3>Sprites & Artwork</h3><div class="sprite-gallery">${sprites.map(sprite => `<div class="sprite-tile"><img src="${sprite.url}" alt="${escapeHTML(sprite.label)}" loading="lazy"><span>${escapeHTML(sprite.label)}</span></div>`).join("")}</div></article><article class="info-panel"><h3>Where to Find</h3><div id="encounters"><p class="flavor-text">Loading...</p></div></article></section>`;
+  pokemonDetail.innerHTML = `<section class="detail-hero"><div class="detail-art"><img src="${artwork}" alt="${escapeHTML(pokemon.name)} official artwork"></div><div><p class="detail-number">NATIONAL DEX #${String(pokemon.id).padStart(4, "0")}</p><h1 class="detail-title">${escapeHTML(pokemon.name)}</h1><div class="type-list">${types}</div><p class="flavor-text">${escapeHTML(getEnglishFlavor(species))}</p>${facts}</div></section><section class="detail-sections"><article class="info-panel"><h3>Base Stats</h3>${buildStats(pokemon.stats)}<div class="metadata-list">${metadataItem("Total base stats", pokemon.stats.reduce((sum, item) => sum + item.base_stat, 0))}</div></article><article class="info-panel"><h3>Weaknesses</h3><p class="flavor-text">Attack types that deal extra damage, based on its type combination.</p><div id="weaknesses"><p class="flavor-text">Loading...</p></div></article><article class="info-panel"><h3>Evolution Requirements</h3>${buildEvolutionRequirements(evolution.chain)}</article><article class="info-panel"><h3>Abilities</h3>${abilities}<h3 style="margin-top:24px">Physical & Species Data</h3><div class="metadata-list">${metadataItem("Species", species.name)}${metadataItem("Shape", species.shape?.name)}${metadataItem("Color", species.color?.name)}${metadataItem("Habitat", species.habitat?.name)}${metadataItem("Growth rate", species.growth_rate?.name)}${metadataItem("Gender", gender)}${metadataItem("Capture rate", species.capture_rate)}${metadataItem("Base happiness", species.base_happiness)}${metadataItem("Hatch counter", species.hatch_counter)}${metadataItem("Order", pokemon.order)}${metadataItem("Default form", pokemon.is_default)}${metadataItem("Baby", species.is_baby)}${metadataItem("Legendary", species.is_legendary)}${metadataItem("Mythical", species.is_mythical)}</div></article><article class="info-panel"><h3>Training & Breeding</h3><div class="metadata-list">${metadataItem("Base experience", pokemon.base_experience)}${metadataItem("Egg groups", eggGroups.join(", "))}${metadataItem("Effort values", pokemon.stats.filter(item => item.effort > 0).map(item => `${item.stat.name}: ${item.effort}`).join(", ") || "None")}${metadataItem("Held items", heldItems.join(", ") || "None")}</div>${buildEvolutionFamily(evolutionNames)}</article><article class="info-panel"><h3>Pokémon Cries</h3>${cryPlayer}<h3 style="margin-top:24px">Game Appearances</h3>${games}</article><article class="info-panel"><h3>Moves (${pokemon.moves.length})</h3>${moves}<p class="flavor-text">Select a move to see its details.</p></article><article class="info-panel"><h3>Forms & Types History</h3>${buildTagCloud(pokemon.forms, item => item.name)}<h3 style="margin-top:20px">Past Types</h3>${buildTagCloud(pokemon.past_types.flatMap(entry => entry.types), item => item.type.name)}</article><article class="info-panel"><h3>Sprites & Artwork</h3><div class="sprite-gallery">${sprites.map(sprite => `<div class="sprite-tile"><img src="${sprite.url}" alt="${escapeHTML(sprite.label)}" loading="lazy"><span>${escapeHTML(sprite.label)}</span></div>`).join("")}</div></article><article class="info-panel"><h3>Where to Find</h3><div id="encounters"><p class="flavor-text">Loading...</p></div></article></section>`;
 }
 // Loads the Pokémon, its species information, and its evolution chain.
 async function initializeDetails() {

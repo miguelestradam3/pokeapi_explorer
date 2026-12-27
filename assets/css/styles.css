@@ -2763,18 +2763,6 @@ html {
   font-style: italic;
 }
 
-.location-api-link {
-  display: inline-flex;
-  margin-top: 20px;
-  color: var(--ink);
-  font-size: .8rem;
-  font-weight: 900;
-}
-
-.location-api-link:hover {
-  color: var(--red);
-}
-
 @media (max-width: 900px) {
   .location-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2983,13 +2971,6 @@ html {
   font-size: .7em;
 }
 
-.location-detail-api-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-top: 26px;
-}
-
 @media (max-width: 760px) {
   .location-detail-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3120,10 +3101,6 @@ html {
   letter-spacing: .2em;
 }
 
-.game-details-api-link {
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 620px) {
   .game-version-mark {
     min-height: 210px;
@@ -3158,7 +3135,7 @@ html {
 /* Rounded buttons everywhere outside the header and footer, matching the header's pill shape.
    !important lets this one rule replace the square corners set by the earlier page styles. */
 button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .game-version-chip,
-.location-api-link, .game-details-api-link, .move-search input {
+.move-search input {
   border-radius: 999px !important;
 }
 
@@ -3167,3 +3144,9 @@ button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .ga
 .encounter-list p { margin: 4px 0 0; font-size: .85rem; }
 .encounter-name a { color: #111; text-decoration: underline; }
 .encounter-name a:hover, .encounter-name a:focus-visible { color: #e53935; }
+
+/* Evolution requirements: one card per step, with pictures of required items. */
+.evolution-steps { display: grid; gap: 10px; }
+.evolution-step a { color: #111; text-decoration: underline; }
+.evolution-step p { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: .85rem; }
+.evolution-step p span { text-transform: none; font-size: .85rem; color: #333; font-weight: 600; letter-spacing: 0; margin: 0; }

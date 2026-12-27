@@ -48,10 +48,10 @@ function metadataItem(label, value) {
   return `<div class="metadata-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value ?? "Not listed")}</strong></div>`;
 }
 
-// Creates tags for related API resources, including their direct PokéAPI records.
+// Creates name tags for related resources.
 function resourceTags(items, labelProperty = "name") {
   if (!items?.length) return '<p class="flavor-text">No related resources are listed.</p>';
-  return `<div class="tag-cloud">${items.map(item => `<a class="info-tag" href="${escapeHTML(item.url)}" target="_blank" rel="noopener">${escapeHTML(titleCase(item[labelProperty] || item.name))} ↗</a>`).join("")}</div>`;
+  return `<div class="tag-cloud">${items.map(item => `<span class="info-tag">${escapeHTML(titleCase(item[labelProperty] || item.name))}</span>`).join("")}</div>`;
 }
 
 // Builds the complete game version profile from all related data exposed by PokéAPI.

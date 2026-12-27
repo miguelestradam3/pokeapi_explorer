@@ -242,7 +242,7 @@ function renderMove(move) {
     </section>
     <section class="detail-sections">
       ${panel("Effect", `<p class="flavor-text">${escapeHTML(getEffect(move))}</p>${english(move.effect_entries, "short_effect") ? `<h4>In short</h4><p class="flavor-text">${escapeHTML(english(move.effect_entries, "short_effect").replace(/\$effect_chance/g, move.effect_chance ?? ""))}</p>` : ""}${statChanges}`)}
-      ${panel("Move Information", `<div class="metadata-list">${metadataItem("Damage class", titleCase(move.damage_class?.name))}${metadataItem("Target", titleCase(move.target?.name))}${metadataItem("Priority", move.priority)}${metadataItem("Effect chance", move.effect_chance == null ? null : `${move.effect_chance}%`)}${metadataItem("Generation", move.generation?.name.replace("generation-", "").toUpperCase())}${metadataItem("API identifier", move.name)}</div><p class="flavor-text"><a href="${API_URL}/move/${encodeURIComponent(move.name)}" target="_blank" rel="noopener">View the PokéAPI record ↗</a></p>`)}
+      ${panel("Move Information", `<div class="metadata-list">${metadataItem("Damage class", titleCase(move.damage_class?.name))}${metadataItem("Target", titleCase(move.target?.name))}${metadataItem("Priority", move.priority)}${metadataItem("Effect chance", move.effect_chance == null ? null : `${move.effect_chance}%`)}${metadataItem("Generation", move.generation?.name.replace("generation-", "").toUpperCase())}${metadataItem("API identifier", move.name)}</div>`)}
       ${panel("Battle Data", battleData(move.meta))}
       ${panel("Type Effectiveness", `<div id="moveEffectiveness">${emptyNote("Loading...")}</div>`)}
       ${panel("TMs, HMs & TRs", `<div id="moveMachines">${emptyNote("Loading...")}</div>`)}

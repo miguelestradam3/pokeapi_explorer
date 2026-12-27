@@ -123,8 +123,7 @@ function renderArea(area) {
     : "";
   return `<article class="info-panel location-area-panel"><div class="location-area-detail-top"><div><p class="eyebrow">LOCATION AREA #${area.id}</p><h3>${escapeHTML(titleCase(area.name))}</h3></div><span class="count-pill">Game index ${escapeHTML(area.game_index ?? "—")}</span></div>
     <h4>Encounter methods & rates</h4><div class="metadata-list">${encounterMethods || '<p class="flavor-text">No encounter method rates listed.</p>'}</div>
-    <h4>Pokémon encounters (${allEncounters.length})</h4><div class="pokemon-encounter-list">${encounters || '<p class="flavor-text">No Pokémon encounters listed for this area.</p>'}</div>${showMoreControls}
-    <a class="location-api-link" href="${API_BASE}/location-area/${area.id}/" target="_blank" rel="noopener">View area API record ↗</a></article>`;
+    <h4>Pokémon encounters (${allEncounters.length})</h4><div class="pokemon-encounter-list">${encounters || '<p class="flavor-text">No Pokémon encounters listed for this area.</p>'}</div>${showMoreControls}</article>`;
 }
 function renderLocation(location, region, areas) {
   areaEncountersMap.clear();
@@ -154,8 +153,7 @@ function renderLocation(location, region, areas) {
       </div><h4>Game generations</h4>${tagList(generationTags)}<p class="flavor-text">PokéAPI's location game indices identify generations, not individual game editions.</p></article>
       <article class="info-panel"><h3>Region information</h3><div class="metadata-list">${metadata("Region", regionName)}${metadata("Region ID", region?.id)}${metadata("Locations in region", regionLocations.length)}</div><h4>Other locations in this region</h4>${renderRegionLocationLinks(regionLocations, location.name)}</article>
     </section>
-    <section class="location-detail-areas"><div class="results-heading"><div><p class="eyebrow">EXPLORE THIS PLACE</p><h2>Areas <span class="count-pill">${areaCount}</span></h2></div></div><div class="location-area-detail-grid">${areas.map(renderArea).join("") || '<p class="status-message">No areas are listed for this location.</p>'}</div></section>
-    <div class="location-detail-api-links"><a class="location-api-link" href="${API_BASE}/location/${location.id}/" target="_blank" rel="noopener">View location API record ↗</a>${region ? `<a class="location-api-link" href="${API_BASE}/region/${region.id}/" target="_blank" rel="noopener">View region API record ↗</a>` : ""}</div>`;
+    <section class="location-detail-areas"><div class="results-heading"><div><p class="eyebrow">EXPLORE THIS PLACE</p><h2>Areas <span class="count-pill">${areaCount}</span></h2></div></div><div class="location-area-detail-grid">${areas.map(renderArea).join("") || '<p class="status-message">No areas are listed for this location.</p>'}</div></section>`;
 }
 async function initializeLocationDetails() {
   try {
