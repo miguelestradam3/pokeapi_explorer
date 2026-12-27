@@ -3156,3 +3156,31 @@ button:not(.nav-toggle), .button, .details-button, .hero-button, a.info-tag, .ga
 .item-effect { white-space: pre-line; }
 .effect-list { margin: 0 0 14px; padding-left: 20px; list-style: disc; }
 .effect-list li { margin-bottom: 4px; }
+
+/* Item explorer: a full-width search above four filters, and small pixel-art pictures. */
+.items-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.items-toolbar .search-box { grid-column: 1 / -1; }
+.item-card .item-sprite { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.item-card .item-placeholder { width: 64px; height: 64px; opacity: .25; }
+.item-effect-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 10px 0; color: #666; font-size: .82rem; }
+@media (max-width: 900px) { .items-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .items-toolbar { grid-template-columns: 1fr; } }
+/* With eight header links, keep each label on one line and tighten the spacing on narrower screens. */
+.site-header .main-nav a { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1150px) {
+  .site-header .main-nav { gap: 2px; }
+  .site-header .main-nav a { padding-left: 8px; padding-right: 8px; font-size: .8rem; }
+}
+/* Mid-sized screens: the links move to their own row below the logo so none are cut off. */
+@media (min-width: 701px) and (max-width: 960px) {
+  .site-header { flex-wrap: wrap; height: auto; row-gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+  .site-header .main-nav { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; }
+}
+
+/* Item prices: each game's card, heading, and prices share one color. */
+.price-games { display: grid; gap: 12px; }
+.price-game { padding: 12px 14px; border: 2px solid var(--game-color); border-radius: 12px; }
+.price-game h4 { margin: 0 0 8px; color: var(--game-color); }
+.price-game .metadata-item { background: color-mix(in srgb, var(--game-color) 14%, #fff); }
+.price-game .metadata-item strong { color: #111; }
+.price-currency { margin: 6px 0; font-size: .78rem; font-weight: 800; }
