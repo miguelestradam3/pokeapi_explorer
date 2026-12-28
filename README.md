@@ -26,17 +26,20 @@ An internet connection is required, because Pokémon data, images, fonts, and Bo
 - **Locations:** explore cities, routes, caves, and other places by game version group.
 - **Evolutions:** see which Pokémon evolve and into what.
 - **Legendary & Mythical:** filter and search these special Pokémon.
+- **Moves:** search, filter by type, damage class, and generation, and sort by power, accuracy, or PP.
+- **Abilities:** search and filter by generation.
 - **Items:** 24 per page, with search by name or number, filters for bag pocket, use, and what the item can do, and sorting.
 
 ### Detail pages
 - **Pokémon:** types, weaknesses, color-coded base stats, abilities, moves, sprites, cries, game appearances, encounter locations, evolution requirements, species and breeding data, and the evolution family.
 - **Moves:** power, accuracy, PP, effect, type effectiveness, TMs, contest data, past values, translated names, and in-game descriptions. Includes move search and previous/next buttons.
-- **Items:** every field PokéAPI provides, including effects, prices, attributes, descriptions by game, translated names, and wild Pokémon that hold the item. Open one from the Items page or a Pokémon's evolution requirements.
+- **Items:** every field PokéAPI provides, including effects, prices, attributes, descriptions by game, translated names, and wild Pokémon that hold the item. Each has a Where to Find section listing the locations of wild Pokémon that carry it. Open one from the Items page or a Pokémon's evolution requirements.
 - **Abilities:** effect descriptions, translated names, and every Pokémon that can have the ability.
 - **Games and locations:** version, generation, region, area, and encounter information.
 
 ### Interface
 - Works on phones, tablets, and desktops.
+- Responsive header with grouped dropdown menus, and a hamburger menu on small screens.
 - Loading screen while data is fetched.
 - Rounded buttons and familiar Pokémon type colors.
 
@@ -67,6 +70,8 @@ These cutoffs are design choices. They are not rankings calculated from all Pok�
 | `location-details.html?id=ID` | Location details |
 | `evolutions.html` | Evolutions |
 | `items.html` | Item explorer |
+| `moves.html` | Move explorer |
+| `abilities.html` | Ability explorer |
 | `legendary.html` | Legendary and Mythical Pokémon |
 | `about.html` | About and game catalog |
 
@@ -83,7 +88,7 @@ These cutoffs are design choices. They are not rankings calculated from all Pok�
     ├── img/            Poké Ball icons
     └── js/
         ├── api-cache.js    Shared requests, retries, and caching
-        ├── navigation.js   Menu, loading screen, back-to-top, social links
+        ├── navigation.js   Navigation, loading screen, back-to-top, social links
         ├── app.js          Pokémon list
         └── *.js            Page-specific scripts
 ```

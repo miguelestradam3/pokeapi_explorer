@@ -1,5 +1,5 @@
-// Controls the compact navigation dropdown used on phone-sized screens.
-const navigationToggle = document.querySelector(".nav-toggle");
+// Controls the header navigation and its dropdowns.
+const navigationToggle = document.querySelector(".menu-button");
 const mainNavigation = document.getElementById("mainNavigation");
 const pageLoader = document.getElementById("pageLoader");
 
@@ -71,32 +71,78 @@ if (document.body.dataset.loadingMode === "static") {
   if (window.__pokePageDataReady) window.hidePageLoader();
 }
 
-// Opens or closes the menu and keeps its accessible state in sync.
+// Opens or closes the phone menu and keeps its accessible state in sync.
 function setNavigationOpen(isOpen) {
   navigationToggle.setAttribute("aria-expanded", String(isOpen));
-  navigationToggle.setAttribute("aria-label", isOpen ? "Close navigation menu" : "Open navigation menu");
+  navigationToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
   mainNavigation.classList.toggle("is-open", isOpen);
 }
 
-// Toggles the dropdown when the menu button is activated.
+// Opens or closes one dropdown group.
+function setSubmenuOpen(group, isOpen) {
+  group.classList.toggle("is-open", isOpen);
+  group.querySelector(".submenu-toggle").setAttribute("aria-expanded", String(isOpen));
+}
+
+const submenuGroups = document.querySelectorAll(".has-submenu");
+const desktopLayout = window.matchMedia("(min-width: 861px)");
+
+function closeSubmenus(except) {
+  submenuGroups.forEach(group => {
+    if (group !== except) setSubmenuOpen(group, false);
+  });
+}
+
+submenuGroups.forEach(group => {
+  // On a computer, pointing at a group opens it.
+  group.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse" || !desktopLayout.matches) return;
+    closeSubmenus(group);
+    setSubmenuOpen(group, true);
+  });
+  group.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && desktopLayout.matches) setSubmenuOpen(group, false);
+  });
+
+  // Tapping, clicking, or pressing Enter on the arrow works everywhere.
+  group.querySelector(".submenu-toggle").addEventListener("click", event => {
+    const hovering = desktopLayout.matches && event.pointerType === "mouse";
+    const isOpen = hovering || !group.classList.contains("is-open");
+    if (desktopLayout.matches) closeSubmenus(group);
+    setSubmenuOpen(group, isOpen);
+  });
+});
+
+function closeNavigation() {
+  setNavigationOpen(false);
+  closeSubmenus();
+}
+
 navigationToggle.addEventListener("click", () => {
   setNavigationOpen(navigationToggle.getAttribute("aria-expanded") !== "true");
 });
 
-// Closes the dropdown after a visitor follows a navigation link.
+// Closes everything after a link is followed, or when the visitor clicks or tabs elsewhere.
 mainNavigation.addEventListener("click", event => {
-  if (event.target.closest("a")) setNavigationOpen(false);
+  if (event.target.closest("a")) closeNavigation();
 });
+["click", "focusin"].forEach(type => document.addEventListener(type, event => {
+  if (!event.target.closest(".site-nav")) closeNavigation();
+  else if (desktopLayout.matches) closeSubmenus(event.target.closest(".has-submenu"));
+}));
 
-// Lets keyboard users dismiss the dropdown with Escape.
+// Escape closes the open dropdown or menu and returns focus to its button.
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && navigationToggle.getAttribute("aria-expanded") === "true") {
+  if (event.key !== "Escape") return;
+  const openGroup = document.querySelector(".has-submenu.is-open");
+  if (openGroup) {
+    setSubmenuOpen(openGroup, false);
+    if (openGroup.contains(document.activeElement)) openGroup.querySelector(".submenu-toggle").focus();
+  } else if (navigationToggle.getAttribute("aria-expanded") === "true") {
     setNavigationOpen(false);
     navigationToggle.focus();
   }
 });
 
-// Restores the desktop navigation when the viewport grows beyond the mobile breakpoint.
-window.matchMedia("(min-width: 701px)").addEventListener("change", event => {
-  if (event.matches) setNavigationOpen(false);
-});
+// Starts from a closed menu when the window switches between phone and computer widths.
+desktopLayout.addEventListener("change", closeNavigation);

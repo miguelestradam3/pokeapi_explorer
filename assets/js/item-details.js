@@ -132,6 +132,34 @@ function prices(item) {
     </div>`).join("")}</div>`;
 }
 
+// Lists the locations where wild Pokémon carrying this item appear, which PokéAPI does record.
+async function loadLocations(item) {
+  const limit = window.PokeApiHelper.mapWithConcurrency;
+  const areas = new Map();
+  await limit(item.held_by_pokemon || [], 6, async ({ pokemon }) => {
+    const encounters = await fetchJSON(`${pokemon.url.replace(/\/$/, "")}/encounters`);
+    encounters.forEach(({ location_area }) => {
+      if (!areas.has(location_area.url)) areas.set(location_area.url, new Set());
+      areas.get(location_area.url).add(pokemon.name);
+    });
+  });
+  // Several areas can belong to one location, such as the floors of a cave, so they are merged.
+  const locations = new Map();
+  await limit([...areas], 6, async ([url, carriers]) => {
+    const { location } = await fetchJSON(url);
+    if (!locations.has(location.url)) locations.set(location.url, { name: titleCase(location.name), url: location.url, carriers: new Set() });
+    carriers.forEach(name => locations.get(location.url).carriers.add(name));
+  });
+  const note = '<p class="flavor-text">PokéAPI does not record items lying on the ground, sold in a particular shop, or received as gifts.</p>';
+  if (!locations.size) return `${emptyNote("No locations are recorded for this item.")}${note}`;
+  const returnTo = encodeURIComponent(`item-details.html${window.location.search}`);
+  const cards = [...locations.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(place => {
+    const id = place.url.split("/").filter(Boolean).pop();
+    return `<div class="metadata-item"><a href="location-details.html?id=${encodeURIComponent(id)}&amp;return=${returnTo}">${escapeHTML(place.name)} →</a><p>Carried by ${escapeHTML([...place.carriers].map(titleCase).join(", "))}</p></div>`;
+  }).join("");
+  return `<p class="flavor-text">Get it from a wild Pokémon that carries it in these locations.</p><div class="move-scroll" tabindex="0"><div class="metadata-list">${cards}</div></div>${note}`;
+}
+
 // Shows the English in-game description for every version group.
 function descriptions(item) {
   const entries = english(item.flavor_text_entries);
@@ -191,6 +219,7 @@ function renderItem(item) {
       <p class="flavor-text">${escapeHTML(description)}</p>
     </section>
     <section class="detail-sections">
+      ${panel("Where to Find", loading("itemLocations"), "move-wide")}
       ${panel("Effect", formatEffect(effect?.effect))}
       ${panel("Short Effect", formatEffect(effect?.short_effect))}
       ${panel("Item Information", tiles([["Category", item.category ? titleCase(item.category.name) : null], ["Fling power", item.fling_power]]))}
@@ -205,6 +234,7 @@ function renderItem(item) {
       ${panel("Descriptions by Game", descriptions(item))}
     </section>`;
   document.title = `${name} | Item Details | Pokédex`;
+  fillPanel("itemLocations", () => loadLocations(item));
   fillPanel("itemFling", () => loadFlingEffect(item));
   fillPanel("itemBaby", () => loadBabyTrigger(item));
   fillPanel("itemMachines", () => loadMachines(item));

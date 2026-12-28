@@ -42,39 +42,41 @@
      </span>
     </span>
    </a>
-   <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open navigation menu" class="nav-toggle" type="button">
-    <span>
-    </span>
-    <span>
-    </span>
-    <span>
-    </span>
-   </button>
-   <nav aria-label="Main navigation" class="main-nav" id="mainNavigation">
-    <a href="index.html">
-     Pok&eacute;mon
-    </a>
-    <a href="games.html">
-     By game
-    </a>
-    <a aria-current="page" class="active" href="locations.html">
-     Locations
-    </a>
-    <a href="items.html">
-     Items
-    </a>
-    <a href="evolutions.html">
-     Evolutions
-    </a>
-    <a href="legendary.html">
-     Legendary &amp; Mythical
-    </a>
-    <a href="about.html">
-     About
-    </a>
-    <a href="https://pokeapi.co/docs/v2#locations-group" rel="noopener" target="_blank">
-     API Docs &nearrow;
-    </a>
+   <nav aria-label="Main navigation" class="site-nav">
+    <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open menu" class="menu-button" type="button"><span aria-hidden="true" class="menu-bars"></span></button>
+    <ul class="menu-list" id="mainNavigation">
+     <li class="has-submenu">
+      <div class="submenu-head">
+       <button aria-controls="pokemonMenu" aria-expanded="false" class="submenu-toggle" type="button">Pok&eacute;mon <span aria-hidden="true" class="menu-caret"></span></button>
+      </div>
+      <ul class="submenu" id="pokemonMenu">
+       <li><a href="index.html">Pok&eacute;dex</a></li>
+       <li><a href="evolutions.html">Evolutions</a></li>
+       <li><a href="legendary.html">Legendary &amp; Mythical</a></li>
+      </ul>
+     </li>
+     <li class="has-submenu">
+      <div class="submenu-head">
+       <button aria-controls="battleMenu" aria-expanded="false" class="submenu-toggle" type="button">Moves &amp; Abilities <span aria-hidden="true" class="menu-caret"></span></button>
+      </div>
+      <ul class="submenu" id="battleMenu">
+       <li><a href="moves.html">Moves</a></li>
+       <li><a href="abilities.html">Abilities</a></li>
+      </ul>
+     </li>
+     <li class="has-submenu is-current">
+      <div class="submenu-head">
+       <button aria-controls="worldMenu" aria-expanded="false" class="submenu-toggle" type="button">World <span aria-hidden="true" class="menu-caret"></span></button>
+      </div>
+      <ul class="submenu" id="worldMenu">
+       <li><a href="games.html">By game</a></li>
+       <li><a aria-current="page" class="active" href="locations.html">Locations</a></li>
+       <li><a href="items.html">Items</a></li>
+      </ul>
+     </li>
+     <li><a href="about.html">About</a></li>
+     <li><a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API Docs &nearrow;</a></li>
+    </ul>
    </nav>
   </header>
   <main class="container location-detail-container">

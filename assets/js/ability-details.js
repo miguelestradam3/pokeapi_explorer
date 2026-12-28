@@ -14,6 +14,9 @@ if (returnUrl) {
     if (parsed.origin === window.location.origin && parsed.pathname.endsWith("/details.html")) {
       backLink.href = parsed.href;
       backLink.textContent = "← Back to Pokémon details";
+    } else if (parsed.origin === window.location.origin && parsed.pathname.endsWith("/abilities.html")) {
+      backLink.href = parsed.href;
+      backLink.textContent = "← Back to abilities";
     }
   } catch (error) {
     // Keep the default link if the return URL is invalid.
