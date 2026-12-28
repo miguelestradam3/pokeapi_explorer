@@ -110,3 +110,7 @@ These cutoffs are design choices. They are not rankings calculated from all Pok√
 - Layout uses [Bootstrap 5.3.9](https://getbootstrap.com/) and the Nunito font.
 - The code is released into the public domain under [The Unlicense](LICENSE).
 - Pok√©mon names and artwork belong to their respective owners. This is a fan-made, educational project.
+
+## Legal pages
+
+`privacy.html`, `terms.html`, `cookies.html`, `disclaimer.html`, `copyright.html`, and `accessibility.html` are linked from every footer through `LEGAL_LINKS` in `assets/js/navigation.js`. Data is saved in the browser only after the visitor accepts it. Update these pages if you add analytics, forms, advertising, or another outside service. They are general drafts, not legal advice.

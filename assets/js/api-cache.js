@@ -6,6 +6,15 @@
   const memoryCache = new Map();
   const inFlightRequests = new Map();
 
+  // Browser storage is used only after the visitor accepts it in the consent banner.
+  function storageAllowed() {
+    try {
+      return window.localStorage.getItem("pokedex_storage_choice") === "accepted";
+    } catch (error) {
+      return false;
+    }
+  }
+
   // Reads a cached value from memory first, then persistent browser storage when still fresh.
   function getCached(key, maxAgeMs = DEFAULT_TTL_MS) {
     const now = Date.now();
@@ -14,6 +23,8 @@
       if (now - memoryEntry.savedAt <= maxAgeMs) return memoryEntry.data;
       memoryCache.delete(key);
     }
+
+    if (!storageAllowed()) return null;
 
     try {
       const raw = window.localStorage.getItem(`${CACHE_PREFIX}${key}`);
@@ -34,6 +45,7 @@
   function setCached(key, data) {
     const entry = { savedAt: Date.now(), data };
     memoryCache.set(key, entry);
+    if (!storageAllowed()) return;
     try {
       window.localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
     } catch (error) {

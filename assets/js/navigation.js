@@ -35,8 +35,69 @@ function buildFooterLinks() {
   column?.insertAdjacentHTML("beforeend", links.map(([href, label]) => `<a href="${href}">${label}</a>`).join("") + API_DOCS_LINK);
 }
 
+const LEGAL_LINKS = [
+  ["privacy.html", "Privacy Policy"],
+  ["terms.html", "Terms and Conditions"],
+  ["cookies.html", "Cookie Policy"],
+  ["disclaimer.html", "Disclaimer"],
+  ["copyright.html", "Copyright and Takedown"],
+  ["accessibility.html", "Accessibility"]
+];
+
+// Adds the legal pages, and a way to reopen the storage choice, to the bottom of every footer.
+function buildLegalLinks() {
+  const bottom = document.querySelector(".footer-bottom");
+  bottom?.insertAdjacentHTML("beforeend", `<nav aria-label="Legal" class="footer-legal">${LEGAL_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}<button type="button" class="consent-settings">Cookie settings</button></nav>
+    <span class="footer-disclaimer">Unofficial fan project. Not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pok&eacute;mon Company.</span>`);
+}
+
+// Asks before anything besides the answer itself is saved in the browser.
+function setUpStorageConsent() {
+  const banner = document.createElement("section");
+  banner.className = "consent-banner";
+  banner.setAttribute("aria-label", "Cookie consent");
+  banner.innerHTML = `<p>May we save Pok&eacute;mon data in your browser so pages load faster? We use no tracking or advertising cookies. <a href="cookies.html">Cookie Policy</a></p>
+    <div class="consent-actions"><button type="button" data-consent="accepted">Accept</button><button type="button" data-consent="rejected">Reject</button></div>`;
+  document.body.appendChild(banner);
+
+  const readChoice = () => {
+    try { return window.localStorage.getItem("pokedex_storage_choice"); } catch (error) { return null; }
+  };
+  const showChoice = choice => {
+    const state = document.getElementById("consentState");
+    if (!state) return;
+    state.textContent = choice === "accepted" ? "You accepted saved data." : choice === "rejected" ? "You rejected saved data." : "You have not chosen yet. Nothing is being saved.";
+  };
+  banner.hidden = Boolean(readChoice());
+  showChoice(readChoice());
+
+  document.addEventListener("click", event => {
+    if (event.target.closest(".consent-settings")) {
+      banner.hidden = false;
+      banner.querySelector("button").focus();
+      return;
+    }
+    const choice = event.target.closest("[data-consent]")?.dataset.consent;
+    if (!choice) return;
+    try {
+      window.localStorage.setItem("pokedex_storage_choice", choice);
+      if (choice === "rejected") {
+        Object.keys(window.localStorage)
+          .filter(key => key.startsWith("pokedex_cache_v1:"))
+          .forEach(key => window.localStorage.removeItem(key));
+      }
+    } catch (error) {
+      // Storage is blocked by the browser, so nothing can be saved either way.
+    }
+    banner.hidden = true;
+    showChoice(choice);
+  });
+}
+
 buildHeaderNavigation();
 buildFooterLinks();
+buildLegalLinks();
+setUpStorageConsent();
 
 // Controls the header navigation and its dropdowns.
 const navigationToggle = document.querySelector(".menu-button");
