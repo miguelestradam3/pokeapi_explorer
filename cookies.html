@@ -9,11 +9,11 @@
   <meta content="summary" name="twitter:card"/>
   <meta content="Pok&eacute;dex" name="apple-mobile-web-app-title"/>
   <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" property="og:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." property="og:description"/>
+  <meta content="Cookie Policy | Pok&eacute;dex" property="og:title"/>
+  <meta content="What is saved in your browser, and how to change your choice." property="og:description"/>
   <meta content="website" property="og:type"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" name="twitter:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." name="twitter:description"/>
+  <meta content="Cookie Policy | Pok&eacute;dex" name="twitter:title"/>
+  <meta content="What is saved in your browser, and how to change your choice." name="twitter:description"/>
   <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
   <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
@@ -32,7 +32,7 @@
   <div aria-label="Loading page" aria-live="polite" class="page-loader" id="pageLoader" role="status">
    <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
    <p>
-    Loading game versions...
+    Loading Cookie Policy...
    </p>
   </div>
   <header class="site-header" id="top">
@@ -48,18 +48,145 @@
    <nav aria-label="Main navigation" class="site-nav"></nav>
   </header>
   <main class="container">
-   <article class="info-panel legal-page">
-    <h1>Cookie Policy</h1>
-    <p class="legal-updated">Last updated: December 28, 2026</p>
-    <h2>Cookies</h2>
-    <p>This website does not set cookies of its own, and uses no advertising or tracking technology.</p>
-    <h2>Browser storage</h2>
-    <p>The website uses your browser&rsquo;s local storage:</p><ul><li><strong>Your choice</strong> (pokedex_storage_choice): remembers whether you accepted or rejected saved data. It is kept until you clear it.</li><li><strong>Saved Pok&eacute;mon data</strong> (names starting with pokedex_cache_v1): copies of public data so pages load faster. Saved only if you accept. A copy is used for up to 24 hours.</li></ul>
-    <h2>Your choice</h2>
-    <p id="consentState" role="status"></p><div class="consent-actions"><button type="button" data-consent="accepted">Accept</button><button type="button" data-consent="rejected">Reject</button></div><p>Rejecting removes saved Pok&eacute;mon data. The website still works, but pages may load more slowly.</p>
-    <h2>Other services</h2>
-    <p>Other services that deliver data, images, fonts, and styles are listed in the <a href="privacy.html">Privacy Policy</a>. Your browser settings let you block or clear cookies and site data.</p>
-   </article>
+   <section class="hero legal-hero">
+    <div class="hero-copy">
+     <p class="eyebrow">
+      BROWSER STORAGE
+     </p>
+     <h1>
+      Cookie
+      <br/>
+      <span>
+       policy.
+      </span>
+     </h1>
+     <p class="hero-description">
+      What is saved in your browser&rsquo;s local storage, why it is used, and how to change or clear your preference anytime.
+     </p>
+     <div class="legal-hero-meta">
+      <span class="legal-meta-pill">Last updated: December 28, 2026</span>
+      <span class="legal-meta-pill">Zero tracking cookies</span>
+     </div>
+    </div>
+    <div aria-hidden="true" class="hero-artwork">
+     <span class="hero-orbit hero-orbit-one"></span>
+     <span class="hero-orbit hero-orbit-two"></span>
+    </div>
+    <span aria-hidden="true" class="hero-watermark">
+     COOKIES
+    </span>
+   </section>
+
+   <div class="legal-layout">
+    <aside aria-label="Legal navigation" class="legal-sidebar">
+     <nav aria-label="On this page" class="legal-nav-card">
+      <p class="legal-nav-title">On this page</p>
+      <ul class="legal-toc-list">
+       <li><a href="#cookies">Cookies</a></li>
+       <li><a href="#browser-storage">Browser storage</a></li>
+       <li><a href="#your-choice">Your choice</a></li>
+       <li><a href="#other-services">Other services</a></li>
+      </ul>
+     </nav>
+     <nav aria-label="All legal documents" class="legal-nav-card">
+      <p class="legal-nav-title">Legal &amp; Info</p>
+      <ul class="legal-hub-list">
+       <li><a href="privacy.html">Privacy Policy</a></li>
+       <li><a href="terms.html">Terms and Conditions</a></li>
+       <li><a aria-current="page" href="cookies.html">Cookie Policy</a></li>
+       <li><a href="disclaimer.html">Disclaimer</a></li>
+       <li><a href="copyright.html">Copyright and Takedown</a></li>
+       <li><a href="accessibility.html">Accessibility</a></li>
+       <li><a href="about.html">About &amp; Credits</a></li>
+      </ul>
+     </nav>
+    </aside>
+
+    <article class="legal-content">
+     <section aria-label="Cookie summary" class="legal-summary-card">
+      <p class="legal-nav-title">At a glance</p>
+      <div class="legal-summary-grid">
+       <div class="legal-summary-item">
+        <strong>No cookies set</strong>
+        <span>This site sets no first-party cookies or ad trackers.</span>
+       </div>
+       <div class="legal-summary-item">
+        <strong>Opt-in speed cache</strong>
+        <span>Public Pok&eacute;mon data is cached only after you accept.</span>
+       </div>
+       <div class="legal-summary-item">
+        <strong>Instant removal</strong>
+        <span>Rejecting clears any saved cache entries immediately.</span>
+       </div>
+      </div>
+     </section>
+
+     <div class="legal-sections">
+      <section class="info-panel legal-section" id="cookies">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">01</span>
+        <h2>Cookies</h2>
+       </div>
+       <p>This website does not set cookies of its own, and uses no advertising or tracking technology.</p>
+      </section>
+
+      <section class="info-panel legal-section" id="browser-storage">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">02</span>
+        <h2>Browser storage</h2>
+       </div>
+       <p>The website uses your browser&rsquo;s local storage:</p>
+       <div class="legal-storage-grid">
+        <div class="legal-storage-card">
+         <div class="legal-storage-head">
+          <strong>Your choice</strong>
+          <span class="legal-retention-pill">Kept until cleared</span>
+         </div>
+         <code>pokedex_storage_choice</code>
+         <p>Remembers whether you accepted or rejected saved data.</p>
+        </div>
+        <div class="legal-storage-card">
+         <div class="legal-storage-head">
+          <strong>Saved Pok&eacute;mon data</strong>
+          <span class="legal-retention-pill">Up to 24 hours</span>
+         </div>
+         <code>pokedex_cache_v1:*</code>
+         <p>Copies of public data so pages load faster. Saved only if you accept.</p>
+        </div>
+       </div>
+      </section>
+
+      <section class="info-panel legal-section" id="your-choice">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">03</span>
+        <h2>Your choice</h2>
+       </div>
+       <p>Update your browser storage preference at any time using the controls below.</p>
+       <div class="legal-consent-panel">
+        <p class="legal-consent-status" data-choice="unset" id="consentState" role="status"></p>
+        <div class="consent-actions">
+         <button aria-pressed="false" data-consent="accepted" type="button">Accept</button>
+         <button aria-pressed="false" data-consent="rejected" type="button">Reject</button>
+        </div>
+       </div>
+       <p>Rejecting removes saved Pok&eacute;mon data. The website still works, but pages may load more slowly.</p>
+      </section>
+
+      <section class="info-panel legal-section" id="other-services">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">04</span>
+        <h2>Other services</h2>
+       </div>
+       <p>Other services that deliver data, images, fonts, and styles are listed in the <a href="privacy.html">Privacy Policy</a>. Your browser settings let you block or clear cookies and site data.</p>
+      </section>
+     </div>
+
+     <nav aria-label="Legal page pagination" class="legal-pager">
+      <a class="legal-pager-link" href="terms.html">&larr; Previous: Terms and Conditions</a>
+      <a class="legal-pager-link legal-pager-next" href="disclaimer.html">Next: Disclaimer &rarr;</a>
+     </nav>
+    </article>
+   </div>
   </main>
   <footer class="pokemon-footer">
    <div class="footer-content container">

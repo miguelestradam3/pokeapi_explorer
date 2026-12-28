@@ -9,11 +9,11 @@
   <meta content="summary" name="twitter:card"/>
   <meta content="Pok&eacute;dex" name="apple-mobile-web-app-title"/>
   <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" property="og:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." property="og:description"/>
+  <meta content="Accessibility | Pok&eacute;dex" property="og:title"/>
+  <meta content="Our aim to make the website usable by everyone." property="og:description"/>
   <meta content="website" property="og:type"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" name="twitter:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." name="twitter:description"/>
+  <meta content="Accessibility | Pok&eacute;dex" name="twitter:title"/>
+  <meta content="Our aim to make the website usable by everyone." name="twitter:description"/>
   <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
   <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
@@ -32,7 +32,7 @@
   <div aria-label="Loading page" aria-live="polite" class="page-loader" id="pageLoader" role="status">
    <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
    <p>
-    Loading game versions...
+    Loading Accessibility...
    </p>
   </div>
   <header class="site-header" id="top">
@@ -48,18 +48,123 @@
    <nav aria-label="Main navigation" class="site-nav"></nav>
   </header>
   <main class="container">
-   <article class="info-panel legal-page">
-    <h1>Accessibility</h1>
-    <p class="legal-updated">Last updated: December 28, 2026</p>
-    <h2>Our aim</h2>
-    <p>We want people to be able to use this website with a keyboard, a phone, or assistive technology.</p>
-    <h2>What is in place</h2>
-    <ul><li>Layouts that adapt to phone and computer screens.</li><li>Menus that work by keyboard and close with Escape.</li><li>Labels on navigation and form controls.</li></ul>
-    <h2>Known limits</h2>
-    <p>The website has not had a formal accessibility audit, and we do not claim that it meets a particular standard. Some images and third-party data may lack good text descriptions.</p>
-    <h2>Report a problem</h2>
-    <p>Tell the developer through this <a href="https://github.com/miguelestradam3" rel="noopener" target="_blank">GitHub profile</a> which page you were on and what happened.</p>
-   </article>
+   <section class="hero legal-hero">
+    <div class="hero-copy">
+     <p class="eyebrow">
+      INCLUSIVE DESIGN
+     </p>
+     <h1>
+      Accessibility
+      <br/>
+      <span>
+       statement.
+      </span>
+     </h1>
+     <p class="hero-description">
+      Our aim to make the website usable across keyboards, phones, and assistive technologies, along with known limits.
+     </p>
+     <div class="legal-hero-meta">
+      <span class="legal-meta-pill">Last updated: December 28, 2026</span>
+      <span class="legal-meta-pill">Keyboard &amp; responsive support</span>
+     </div>
+    </div>
+    <div aria-hidden="true" class="hero-artwork">
+     <span class="hero-orbit hero-orbit-one"></span>
+     <span class="hero-orbit hero-orbit-two"></span>
+    </div>
+    <span aria-hidden="true" class="hero-watermark">
+     A11Y
+    </span>
+   </section>
+
+   <div class="legal-layout">
+    <aside aria-label="Legal navigation" class="legal-sidebar">
+     <nav aria-label="On this page" class="legal-nav-card">
+      <p class="legal-nav-title">On this page</p>
+      <ul class="legal-toc-list">
+       <li><a href="#aim">Our aim</a></li>
+       <li><a href="#in-place">What is in place</a></li>
+       <li><a href="#known-limits">Known limits</a></li>
+       <li><a href="#report-problem">Report a problem</a></li>
+      </ul>
+     </nav>
+     <nav aria-label="All legal documents" class="legal-nav-card">
+      <p class="legal-nav-title">Legal &amp; Info</p>
+      <ul class="legal-hub-list">
+       <li><a href="privacy.html">Privacy Policy</a></li>
+       <li><a href="terms.html">Terms and Conditions</a></li>
+       <li><a href="cookies.html">Cookie Policy</a></li>
+       <li><a href="disclaimer.html">Disclaimer</a></li>
+       <li><a href="copyright.html">Copyright and Takedown</a></li>
+       <li><a aria-current="page" href="accessibility.html">Accessibility</a></li>
+       <li><a href="about.html">About &amp; Credits</a></li>
+      </ul>
+     </nav>
+    </aside>
+
+    <article class="legal-content">
+     <section aria-label="Accessibility summary" class="legal-summary-card">
+      <p class="legal-nav-title">At a glance</p>
+      <div class="legal-summary-grid">
+       <div class="legal-summary-item">
+        <strong>Keyboard friendly</strong>
+        <span>Menus and dropdowns support keyboard focus and Escape.</span>
+       </div>
+       <div class="legal-summary-item">
+        <strong>Responsive layout</strong>
+        <span>Pages adapt across mobile, tablet, and desktop screens.</span>
+       </div>
+       <div class="legal-summary-item">
+        <strong>Transparent limits</strong>
+        <span>No formal audit yet; feedback helps fix barriers quickly.</span>
+       </div>
+      </div>
+     </section>
+
+     <div class="legal-sections">
+      <section class="info-panel legal-section" id="aim">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">01</span>
+        <h2>Our aim</h2>
+       </div>
+       <p>We want people to be able to use this website with a keyboard, a phone, or assistive technology.</p>
+      </section>
+
+      <section class="info-panel legal-section" id="in-place">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">02</span>
+        <h2>What is in place</h2>
+       </div>
+       <ul class="legal-list">
+        <li>Layouts that adapt to phone and computer screens.</li>
+        <li>Menus that work by keyboard and close with Escape.</li>
+        <li>Labels on navigation and form controls.</li>
+       </ul>
+      </section>
+
+      <section class="info-panel legal-section" id="known-limits">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">03</span>
+        <h2>Known limits</h2>
+       </div>
+       <p>The website has not had a formal accessibility audit, and we do not claim that it meets a particular standard. Some images and third-party data may lack good text descriptions.</p>
+      </section>
+
+      <section class="info-panel legal-section" id="report-problem">
+       <div class="legal-section-head">
+        <span aria-hidden="true" class="legal-section-num">04</span>
+        <h2>Report a problem</h2>
+       </div>
+       <p>Tell the developer through this <a href="https://github.com/miguelestradam3" rel="noopener" target="_blank">GitHub profile</a> which page you were on and what happened.</p>
+      </section>
+     </div>
+
+     <nav aria-label="Legal page pagination" class="legal-pager">
+      <a class="legal-pager-link" href="copyright.html">&larr; Previous: Copyright and Takedown</a>
+      <a class="legal-pager-link legal-pager-next" href="about.html">Next: About &amp; Credits &rarr;</a>
+     </nav>
+    </article>
+   </div>
   </main>
   <footer class="pokemon-footer">
    <div class="footer-content container">

@@ -47,7 +47,8 @@ const LEGAL_LINKS = [
 // Adds the legal pages, and a way to reopen the storage choice, to the bottom of every footer.
 function buildLegalLinks() {
   const bottom = document.querySelector(".footer-bottom");
-  bottom?.insertAdjacentHTML("beforeend", `<nav aria-label="Legal" class="footer-legal">${LEGAL_LINKS.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}<button type="button" class="consent-settings">Cookie settings</button></nav>
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  bottom?.insertAdjacentHTML("beforeend", `<nav aria-label="Legal" class="footer-legal">${LEGAL_LINKS.map(([href, label]) => `<a href="${href}"${href === currentPage ? ' aria-current="page"' : ""}>${label}</a>`).join("")}<button type="button" class="consent-settings">Cookie settings</button></nav>
     <span class="footer-disclaimer">Unofficial fan project. Not affiliated with or endorsed by Nintendo, Game Freak, Creatures Inc., or The Pok&eacute;mon Company.</span>`);
 }
 
@@ -65,8 +66,15 @@ function setUpStorageConsent() {
   };
   const showChoice = choice => {
     const state = document.getElementById("consentState");
-    if (!state) return;
-    state.textContent = choice === "accepted" ? "You accepted saved data." : choice === "rejected" ? "You rejected saved data." : "You have not chosen yet. Nothing is being saved.";
+    if (state) {
+      state.dataset.choice = choice === "accepted" || choice === "rejected" ? choice : "unset";
+      state.textContent = choice === "accepted" ? "You accepted saved data." : choice === "rejected" ? "You rejected saved data." : "You have not chosen yet. Nothing is being saved.";
+    }
+    document.querySelectorAll(".legal-consent-panel [data-consent]").forEach(button => {
+      const selected = button.dataset.consent === choice;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
   };
   banner.hidden = Boolean(readChoice());
   showChoice(readChoice());
