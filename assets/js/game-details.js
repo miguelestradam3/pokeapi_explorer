@@ -54,6 +54,20 @@ function resourceTags(items, labelProperty = "name") {
   return `<div class="tag-cloud">${items.map(item => `<span class="info-tag">${escapeHTML(titleCase(item[labelProperty] || item.name))}</span>`).join("")}</div>`;
 }
 
+// Links each entry to this site's detail page; the return address brings visitors back to this game.
+function resourceLinks(items, page, parameter, valueFrom = item => item.name) {
+  if (!items?.length) return '<p class="flavor-text">No related resources are listed.</p>';
+  return `<div class="tag-cloud">${items.map(item => {
+    const query = new URLSearchParams({ [parameter]: valueFrom(item), return: window.location.href });
+    return `<a class="info-tag" href="${escapeHTML(`${page}?${query}`)}">${escapeHTML(titleCase(item.name))}</a>`;
+  }).join("")}</div>`;
+}
+
+// A species ID is also the ID of its default Pokémon; some species names are not Pokémon names.
+function resourceId(item) {
+  return item.url.split("/").filter(Boolean).pop();
+}
+
 // Builds the complete game version profile from all related data exposed by PokéAPI.
 function renderGame(version, versionGroup, generation) {
   const versionName = localizedName(version.names, version.name);
@@ -96,13 +110,13 @@ function renderGame(version, versionGroup, generation) {
       <article class="info-panel"><h3>Game Version Information</h3><div class="metadata-list">
         ${metadataItem("Name", versionName)}${metadataItem("API identifier", version.name)}${metadataItem("Version ID", version.id)}${metadataItem("Version group", groupName)}${metadataItem("Version group ID", versionGroup.id)}${metadataItem("Generation", generationName)}${metadataItem("Generation ID", generation.id)}
       </div></article>
-      <article class="info-panel"><h3>Version Group</h3><div class="metadata-list">${metadataItem("Name", groupName)}${metadataItem("ID", versionGroup.id)}${metadataItem("Generation", generationName)}${metadataItem("Move learn methods", versionGroup.move_learn_methods.length)}${metadataItem("Pokédexes", versionGroup.pokedexes.length)}${metadataItem("Regions", allRegions.length)}${metadataItem("Versions", versionGroup.versions.length)}</div><h3 style="margin-top:24px">Versions in this Group</h3>${resourceTags(versionGroup.versions)}</article>
+      <article class="info-panel"><h3>Version Group</h3><div class="metadata-list">${metadataItem("Name", groupName)}${metadataItem("ID", versionGroup.id)}${metadataItem("Generation", generationName)}${metadataItem("Move learn methods", versionGroup.move_learn_methods.length)}${metadataItem("Pokédexes", versionGroup.pokedexes.length)}${metadataItem("Regions", allRegions.length)}${metadataItem("Versions", versionGroup.versions.length)}</div><h3 style="margin-top:24px">Versions in this Group</h3>${resourceLinks(versionGroup.versions, "game-details.html", "version")}</article>
       <article class="info-panel"><h3>Generation Information</h3><div class="metadata-list">${metadataItem("Generation", generationName)}${metadataItem("API identifier", generation.name)}${metadataItem("Generation ID", generation.id)}${metadataItem("Main region", mainRegion)}${metadataItem("Abilities", generation.abilities.length)}${metadataItem("Moves", generation.moves.length)}${metadataItem("Pokémon species", generation.pokemon_species.length)}${metadataItem("Types", generation.types.length)}${metadataItem("Version groups", generation.version_groups.length)}</div></article>
       <article class="info-panel"><h3>Regions (${allRegions.length})</h3><p class="flavor-text">All regions associated with this game, including its main region.</p>${regionTags}</article>
       <article class="info-panel"><h3>Move Learn Methods</h3>${resourceTags(versionGroup.move_learn_methods)}</article>
-      <article class="info-panel"><h3>Generation Pokémon Species (${generation.pokemon_species.length})</h3>${resourceTags(generation.pokemon_species)}</article>
-      <article class="info-panel"><h3>Generation Abilities (${generation.abilities.length})</h3>${resourceTags(generation.abilities)}</article>
-      <article class="info-panel"><h3>Generation Moves (${generation.moves.length})</h3>${resourceTags(generation.moves)}</article>
+      <article class="info-panel"><h3>Generation Pokémon Species (${generation.pokemon_species.length})</h3>${resourceLinks(generation.pokemon_species, "details.html", "id", resourceId)}</article>
+      <article class="info-panel"><h3>Generation Abilities (${generation.abilities.length})</h3>${resourceLinks(generation.abilities, "ability-details.html", "ability")}</article>
+      <article class="info-panel"><h3>Generation Moves (${generation.moves.length})</h3>${resourceLinks(generation.moves, "move-details.html", "move")}</article>
       <article class="info-panel"><h3>Generation Types (${generation.types.length})</h3>${resourceTags(generation.types)}</article>
       <article class="info-panel"><h3>All Version Groups in Generation (${generation.version_groups.length})</h3>${resourceTags(generation.version_groups)}</article>
     </section>`;

@@ -17,6 +17,9 @@ if (returnUrl) {
     } else if (parsedReturnUrl.origin === window.location.origin && parsedReturnUrl.pathname.endsWith("/moves.html")) {
       backLink.href = parsedReturnUrl.href;
       backLink.textContent = "← Back to moves";
+    } else if (parsedReturnUrl.origin === window.location.origin && parsedReturnUrl.pathname.endsWith("/game-details.html")) {
+      backLink.href = parsedReturnUrl.href;
+      backLink.textContent = "← Back to game details";
     }
   } catch (error) {
     // Uses the default Pokédex link if the supplied return URL is invalid.

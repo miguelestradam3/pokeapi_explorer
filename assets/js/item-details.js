@@ -25,7 +25,7 @@ if (returnUrl) {
 
 // Retrieves a JSON resource, reusing a saved copy for up to a day.
 async function fetchJSON(url) {
-  return window.PokeApiHelper.loadWithCache(`detail_v1:${url}`, async () => window.PokeApiHelper.fetchJSON(url));
+  return window.PokeApiHelper.loadWithCache(`${url.endsWith("/encounters") ? "detail_v2" : "detail_v1"}:${url}`, async () => window.PokeApiHelper.fetchJSON(url));
 }
 
 function titleCase(value = "") {
@@ -132,32 +132,39 @@ function prices(item) {
     </div>`).join("")}</div>`;
 }
 
+// Collects each Pokémon's encounter methods without repeats.
+function addMethods(carriers, name, methods) {
+  if (!carriers.has(name)) carriers.set(name, new Set());
+  methods.forEach(method => carriers.get(name).add(method));
+}
+
 // Lists the locations where wild Pokémon carrying this item appear, which PokéAPI does record.
 async function loadLocations(item) {
   const limit = window.PokeApiHelper.mapWithConcurrency;
   const areas = new Map();
   await limit(item.held_by_pokemon || [], 6, async ({ pokemon }) => {
     const encounters = await fetchJSON(`${pokemon.url.replace(/\/$/, "")}/encounters`);
-    encounters.forEach(({ location_area }) => {
-      if (!areas.has(location_area.url)) areas.set(location_area.url, new Set());
-      areas.get(location_area.url).add(pokemon.name);
+    encounters.forEach(({ location_area, version_details }) => {
+      if (!areas.has(location_area.url)) areas.set(location_area.url, new Map());
+      const methods = version_details.flatMap(version => version.encounter_details.map(detail => titleCase(detail.method.name)));
+      addMethods(areas.get(location_area.url), pokemon.name, methods);
     });
   });
   // Several areas can belong to one location, such as the floors of a cave, so they are merged.
   const locations = new Map();
   await limit([...areas], 6, async ([url, carriers]) => {
     const { location } = await fetchJSON(url);
-    if (!locations.has(location.url)) locations.set(location.url, { name: titleCase(location.name), url: location.url, carriers: new Set() });
-    carriers.forEach(name => locations.get(location.url).carriers.add(name));
+    if (!locations.has(location.url)) locations.set(location.url, { name: titleCase(location.name), url: location.url, carriers: new Map() });
+    carriers.forEach((methods, name) => addMethods(locations.get(location.url).carriers, name, methods));
   });
   const note = '<p class="flavor-text">PokéAPI does not record items lying on the ground, sold in a particular shop, or received as gifts.</p>';
   if (!locations.size) return `${emptyNote("No locations are recorded for this item.")}${note}`;
   const returnTo = encodeURIComponent(`item-details.html${window.location.search}`);
   const cards = [...locations.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map(place => {
     const id = place.url.split("/").filter(Boolean).pop();
-    return `<div class="metadata-item"><a href="location-details.html?id=${encodeURIComponent(id)}&amp;return=${returnTo}">${escapeHTML(place.name)} →</a><p>Carried by ${escapeHTML([...place.carriers].map(titleCase).join(", "))}</p></div>`;
+    return `<div class="metadata-item"><a href="location-details.html?id=${encodeURIComponent(id)}&amp;return=${returnTo}">${escapeHTML(place.name)} →</a>${[...place.carriers].map(([name, methods]) => `<div class="carrier-row"><b>${escapeHTML(titleCase(name))}</b>${[...methods].map(method => `<span class="info-tag">${escapeHTML(method)}</span>`).join("")}</div>`).join("")}</div>`;
   }).join("");
-  return `<p class="flavor-text">Get it from a wild Pokémon that carries it in these locations.</p><div class="move-scroll" tabindex="0"><div class="metadata-list">${cards}</div></div>${note}`;
+  return `<p class="flavor-text">Get it from a wild Pokémon that carries it. Each Pokémon is listed with how you encounter it there.</p><div class="move-scroll" tabindex="0"><div class="metadata-list">${cards}</div></div>${note}`;
 }
 
 // Shows the English in-game description for every version group.

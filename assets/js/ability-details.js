@@ -17,6 +17,9 @@ if (returnUrl) {
     } else if (parsed.origin === window.location.origin && parsed.pathname.endsWith("/abilities.html")) {
       backLink.href = parsed.href;
       backLink.textContent = "← Back to abilities";
+    } else if (parsed.origin === window.location.origin && parsed.pathname.endsWith("/game-details.html")) {
+      backLink.href = parsed.href;
+      backLink.textContent = "← Back to game details";
     }
   } catch (error) {
     // Keep the default link if the return URL is invalid.

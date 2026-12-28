@@ -14,7 +14,8 @@ if (returnUrlParameter) {
       "index.html": "Pokémon",
       "games.html": "By game",
       "evolutions.html": "Evolutions",
-      "legendary.html": "Legendary & Mythical"
+      "legendary.html": "Legendary & Mythical",
+      "game-details.html": "game details"
     };
     const pageName = Object.entries(listingPages).find(([page]) =>
       new URL(page, window.location.href).pathname === returnUrl.pathname
@@ -31,8 +32,8 @@ if (returnUrlParameter) {
 function trimResponse(data) {
   // Location areas are only needed to find the location they belong to.
   if (data.encounter_method_rates) return { location: data.location };
-  // Encounter lists only need the place, game version, and chance.
-  if (Array.isArray(data)) return data.map(({ location_area, version_details }) => ({ location_area, version_details: version_details.map(({ version, max_chance }) => ({ version, max_chance })) }));
+  // Encounter lists only need the place, game version, chance, and method.
+  if (Array.isArray(data)) return data.map(({ location_area, version_details }) => ({ location_area, version_details: version_details.map(({ version, max_chance, encounter_details }) => ({ version, max_chance, encounter_details: encounter_details.map(({ chance, method, condition_values }) => ({ chance, method, condition_values })) })) }));
   // Type records are only needed for their damage chart.
   if (data.damage_relations) return { damage_relations: data.damage_relations };
   if (data.sprites) delete data.sprites.versions;
@@ -42,7 +43,7 @@ function trimResponse(data) {
 }
 // Retrieves a JSON resource, reusing a saved copy for up to a day.
 async function fetchJSON(url) {
-  return window.PokeApiHelper.loadWithCache(`detail_v1:${url}`, async () => trimResponse(await window.PokeApiHelper.fetchJSON(url)));
+  return window.PokeApiHelper.loadWithCache(`${url.endsWith("/encounters") ? "detail_v2" : "detail_v1"}:${url}`, async () => trimResponse(await window.PokeApiHelper.fetchJSON(url)));
 }
 // Converts API names into readable title text.
 function titleCase(value = "") {
@@ -224,22 +225,65 @@ async function loadWeaknesses(pokemon) {
     console.error(error);
   }
 }
+// Gives each game its own color. Stepping the hue by the golden angle keeps neighboring games apart.
+function gameColor(version) {
+  const id = Number(version.url.split("/").filter(Boolean).pop()) || 0;
+  return `hsl(${Math.round(id * 137.508) % 360}, 68%, 36%)`;
+}
+// Reorganizes PokéAPI's place-by-place list into game, then method, then places with their chance.
+function groupEncountersByGame(areas) {
+  const games = new Map();
+  areas.forEach(({ location_area, version_details }) => {
+    const place = { url: location_area.url, name: titleCase(location_area.name.replace(/-area$/, "")) };
+    version_details.forEach(({ version, encounter_details }) => {
+      if (!games.has(version.name)) games.set(version.name, { version, methods: new Map(), places: new Set() });
+      const game = games.get(version.name);
+      game.places.add(place.url);
+      encounter_details.forEach(detail => {
+        const conditions = detail.condition_values.map(value => titleCase(value.name)).join(", ");
+        const method = titleCase(detail.method.name) + (conditions ? ` (${conditions})` : "");
+        if (!game.methods.has(method)) game.methods.set(method, new Map());
+        const places = game.methods.get(method);
+        const entry = places.get(place.url) || { ...place, chance: 0 };
+        entry.chance += detail.chance;
+        places.set(place.url, entry);
+      });
+    });
+  });
+  const releaseOrder = game => Number(game.version.url.split("/").filter(Boolean).pop()) || 0;
+  return [...games.values()].sort((a, b) => releaseOrder(a) - releaseOrder(b));
+}
+function renderGameEncounters({ version, methods, places }, index) {
+  const groups = [...methods].map(([method, entries]) => {
+    const rows = [...entries.values()]
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+      .map(place => `<li><span class="encounter-name" data-area="${escapeHTML(place.url)}">${escapeHTML(place.name)}</span><span class="chance-pill">${place.chance}%</span></li>`)
+      .join("");
+    return `<div class="method-group"><h5>${escapeHTML(method)}</h5><ul>${rows}</ul></div>`;
+  }).join("");
+  return `<details class="game-encounters" style="--game-color:${gameColor(version)}"${index === 0 ? " open" : ""}>
+    <summary><strong>${escapeHTML(titleCase(version.name))}</strong><span>${places.size} ${places.size === 1 ? "place" : "places"}</span></summary>
+    ${groups}
+  </details>`;
+}
 // Turns each place name into a link once the location that contains its area is known.
-async function linkEncounters(places, target) {
+async function linkEncounters(urls, target) {
   const returnTo = encodeURIComponent(`details.html${window.location.search}`);
-  const names = target.querySelectorAll(".encounter-name");
-  await window.PokeApiHelper.mapWithConcurrency(places, 6, async (place, index) => {
+  await window.PokeApiHelper.mapWithConcurrency(urls, 6, async url => {
     try {
-      const area = await fetchJSON(place.url);
+      const area = await fetchJSON(url);
       const id = area.location.url.split("/").filter(Boolean).pop();
-      names[index].innerHTML = `<a href="location-details.html?id=${encodeURIComponent(id)}&amp;return=${returnTo}">${escapeHTML(place.name)} →</a>`;
+      target.querySelectorAll(".encounter-name").forEach(name => {
+        if (name.dataset.area !== url) return;
+        name.innerHTML = `<a href="location-details.html?id=${encodeURIComponent(id)}&amp;return=${returnTo}">${escapeHTML(name.textContent)} →</a>`;
+      });
     } catch (error) {
       // The name stays as plain text if its location cannot be loaded.
-      console.warn(`Could not link ${place.name}`, error);
+      console.warn(`Could not link ${url}`, error);
     }
   });
 }
-// Fills the Where to Find panel with every area where the Pokémon can be encountered.
+// Fills the Where to Find panel with one collapsible card per game.
 async function loadEncounters(pokemon) {
   const target = document.getElementById("encounters");
   try {
@@ -248,13 +292,9 @@ async function loadEncounters(pokemon) {
       target.innerHTML = '<p class="flavor-text">No wild encounter locations are listed. This Pokémon may be obtained another way, such as by evolution, trade, or an event.</p>';
       return;
     }
-    const places = areas.map(({ location_area, version_details }) => ({
-      url: location_area.url,
-      name: titleCase(location_area.name.replace(/-area$/, "")),
-      games: version_details.map(item => `${titleCase(item.version.name)} (${item.max_chance}%)`).join(", ")
-    })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    target.innerHTML = `<p class="flavor-text">${places.length} ${places.length === 1 ? "place" : "places"}, with the games and encounter chance for each.</p><div class="encounter-list" tabindex="0">${places.map(place => `<div class="metadata-item"><span class="encounter-name">${escapeHTML(place.name)}</span><p>${escapeHTML(place.games)}</p></div>`).join("")}</div>`;
-    await linkEncounters(places, target);
+    const games = groupEncountersByGame(areas);
+    target.innerHTML = `<p class="flavor-text">Choose a game to see each encounter method, the places, and the chance.</p><div class="game-encounter-grid">${games.map(renderGameEncounters).join("")}</div>`;
+    await linkEncounters(areas.map(area => area.location_area.url), target);
   } catch (error) {
     target.innerHTML = '<p class="flavor-text">Locations could not be loaded. Refresh to try again.</p>';
     console.error(error);
@@ -282,7 +322,7 @@ function renderDetails(pokemon, species, evolution) {
   const facts = `<div class="quick-facts"><div class="fact-box"><span>Height</span><strong>${(pokemon.height / 10).toFixed(1)} m</strong></div><div class="fact-box"><span>Weight</span><strong>${(pokemon.weight / 10).toFixed(1)} kg</strong></div><div class="fact-box"><span>Base XP</span><strong>${pokemon.base_experience ?? "—"}</strong></div></div>`;
   const cry = pokemon.cries?.latest || pokemon.cries?.legacy;
   const cryPlayer = cry ? `<audio class="cries-audio" controls preload="none" src="${cry}">Your browser does not support audio playback.</audio>` : '<p class="flavor-text">No cry recording available.</p>';
-  pokemonDetail.innerHTML = `<section class="detail-hero"><div class="detail-art"><img src="${artwork}" alt="${escapeHTML(pokemon.name)} official artwork"></div><div><p class="detail-number">NATIONAL DEX #${String(pokemon.id).padStart(4, "0")}</p><h1 class="detail-title">${escapeHTML(pokemon.name)}</h1><div class="type-list">${types}</div><p class="flavor-text">${escapeHTML(getEnglishFlavor(species))}</p>${facts}</div></section><section class="detail-sections"><article class="info-panel"><h3>Base Stats</h3>${buildStats(pokemon.stats)}<div class="metadata-list">${metadataItem("Total base stats", pokemon.stats.reduce((sum, item) => sum + item.base_stat, 0))}</div></article><article class="info-panel"><h3>Weaknesses</h3><p class="flavor-text">Attack types that deal extra damage, based on its type combination.</p><div id="weaknesses"><p class="flavor-text">Loading...</p></div></article><article class="info-panel"><h3>Evolution Requirements</h3>${buildEvolutionRequirements(evolution.chain)}</article><article class="info-panel"><h3>Abilities</h3>${abilities}<h3 style="margin-top:24px">Physical & Species Data</h3><div class="metadata-list">${metadataItem("Species", species.name)}${metadataItem("Shape", species.shape?.name)}${metadataItem("Color", species.color?.name)}${metadataItem("Habitat", species.habitat?.name)}${metadataItem("Growth rate", species.growth_rate?.name)}${metadataItem("Gender", gender)}${metadataItem("Capture rate", species.capture_rate)}${metadataItem("Base happiness", species.base_happiness)}${metadataItem("Hatch counter", species.hatch_counter)}${metadataItem("Order", pokemon.order)}${metadataItem("Default form", pokemon.is_default)}${metadataItem("Baby", species.is_baby)}${metadataItem("Legendary", species.is_legendary)}${metadataItem("Mythical", species.is_mythical)}</div></article><article class="info-panel"><h3>Training & Breeding</h3><div class="metadata-list">${metadataItem("Base experience", pokemon.base_experience)}${metadataItem("Egg groups", eggGroups.join(", "))}${metadataItem("Effort values", pokemon.stats.filter(item => item.effort > 0).map(item => `${item.stat.name}: ${item.effort}`).join(", ") || "None")}${metadataItem("Held items", heldItems.join(", ") || "None")}</div>${buildEvolutionFamily(evolutionNames)}</article><article class="info-panel"><h3>Pokémon Cries</h3>${cryPlayer}<h3 style="margin-top:24px">Game Appearances</h3>${games}</article><article class="info-panel"><h3>Moves (${pokemon.moves.length})</h3>${moves}<p class="flavor-text">Select a move to see its details.</p></article><article class="info-panel"><h3>Forms & Types History</h3>${buildTagCloud(pokemon.forms, item => item.name)}<h3 style="margin-top:20px">Past Types</h3>${buildTagCloud(pokemon.past_types.flatMap(entry => entry.types), item => item.type.name)}</article><article class="info-panel"><h3>Sprites & Artwork</h3><div class="sprite-gallery">${sprites.map(sprite => `<div class="sprite-tile"><img src="${sprite.url}" alt="${escapeHTML(sprite.label)}" loading="lazy"><span>${escapeHTML(sprite.label)}</span></div>`).join("")}</div></article><article class="info-panel"><h3>Where to Find</h3><div id="encounters"><p class="flavor-text">Loading...</p></div></article></section>`;
+  pokemonDetail.innerHTML = `<section class="detail-hero"><div class="detail-art"><img src="${artwork}" alt="${escapeHTML(pokemon.name)} official artwork"></div><div><p class="detail-number">NATIONAL DEX #${String(pokemon.id).padStart(4, "0")}</p><h1 class="detail-title">${escapeHTML(pokemon.name)}</h1><div class="type-list">${types}</div><p class="flavor-text">${escapeHTML(getEnglishFlavor(species))}</p>${facts}</div></section><section class="detail-sections"><article class="info-panel"><h3>Base Stats</h3>${buildStats(pokemon.stats)}<div class="metadata-list">${metadataItem("Total base stats", pokemon.stats.reduce((sum, item) => sum + item.base_stat, 0))}</div></article><article class="info-panel"><h3>Weaknesses</h3><p class="flavor-text">Attack types that deal extra damage, based on its type combination.</p><div id="weaknesses"><p class="flavor-text">Loading...</p></div></article><article class="info-panel"><h3>Evolution Requirements</h3>${buildEvolutionRequirements(evolution.chain)}</article><article class="info-panel"><h3>Abilities</h3>${abilities}<h3 style="margin-top:24px">Physical & Species Data</h3><div class="metadata-list">${metadataItem("Species", species.name)}${metadataItem("Shape", species.shape?.name)}${metadataItem("Color", species.color?.name)}${metadataItem("Habitat", species.habitat?.name)}${metadataItem("Growth rate", species.growth_rate?.name)}${metadataItem("Gender", gender)}${metadataItem("Capture rate", species.capture_rate)}${metadataItem("Base happiness", species.base_happiness)}${metadataItem("Hatch counter", species.hatch_counter)}${metadataItem("Order", pokemon.order)}${metadataItem("Default form", pokemon.is_default)}${metadataItem("Baby", species.is_baby)}${metadataItem("Legendary", species.is_legendary)}${metadataItem("Mythical", species.is_mythical)}</div></article><article class="info-panel"><h3>Training & Breeding</h3><div class="metadata-list">${metadataItem("Base experience", pokemon.base_experience)}${metadataItem("Egg groups", eggGroups.join(", "))}${metadataItem("Effort values", pokemon.stats.filter(item => item.effort > 0).map(item => `${item.stat.name}: ${item.effort}`).join(", ") || "None")}${metadataItem("Held items", heldItems.join(", ") || "None")}</div>${buildEvolutionFamily(evolutionNames)}</article><article class="info-panel"><h3>Pokémon Cries</h3>${cryPlayer}<h3 style="margin-top:24px">Game Appearances</h3>${games}</article><article class="info-panel"><h3>Moves (${pokemon.moves.length})</h3>${moves}<p class="flavor-text">Select a move to see its details.</p></article><article class="info-panel"><h3>Forms & Types History</h3>${buildTagCloud(pokemon.forms, item => item.name)}<h3 style="margin-top:20px">Past Types</h3>${buildTagCloud(pokemon.past_types.flatMap(entry => entry.types), item => item.type.name)}</article><article class="info-panel"><h3>Sprites & Artwork</h3><div class="sprite-gallery">${sprites.map(sprite => `<div class="sprite-tile"><img src="${sprite.url}" alt="${escapeHTML(sprite.label)}" loading="lazy"><span>${escapeHTML(sprite.label)}</span></div>`).join("")}</div></article><article class="info-panel where-to-find"><h3>Where to Find</h3><div id="encounters"><p class="flavor-text">Loading...</p></div></article></section>`;
 }
 // Loads the Pokémon, its species information, and its evolution chain.
 async function initializeDetails() {

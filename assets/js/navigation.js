@@ -1,3 +1,43 @@
+// Every page shares this list, so a link added here appears in both the header and the footer.
+// A group with "pages" becomes a header dropdown.
+const SITE_LINKS = [
+  { id: "pokemon", label: "Pokémon", pages: [["index.html", "Pokédex"], ["evolutions.html", "Evolutions"], ["legendary.html", "Legendary &amp; Mythical"]] },
+  { id: "battle", label: "Moves &amp; Abilities", pages: [["moves.html", "Moves"], ["abilities.html", "Abilities"]] },
+  { id: "world", label: "World", pages: [["games.html", "By game"], ["locations.html", "Locations"], ["items.html", "Items"]] },
+  { href: "about.html", label: "About" }
+];
+const API_DOCS_LINK = '<a href="https://pokeapi.co/docs/v2" rel="noopener" target="_blank">API Docs &nearrow;</a>';
+
+// Builds the header navigation inside each page's empty <nav>.
+function buildHeaderNavigation() {
+  const nav = document.querySelector(".site-nav");
+  const active = nav.dataset.active;
+  const link = (href, label) => `<a href="${href}"${href === active ? ' class="active" aria-current="page"' : ""}>${label}</a>`;
+  const items = SITE_LINKS.map(({ id, label, href, pages }) => {
+    if (!pages) return `<li>${link(href, label)}</li>`;
+    const current = pages.some(([page]) => page === active) ? " is-current" : "";
+    return `<li class="has-submenu${current}">
+      <div class="submenu-head">
+        <button aria-controls="${id}Menu" aria-expanded="false" class="submenu-toggle" type="button">${label} <span aria-hidden="true" class="menu-caret"></span></button>
+      </div>
+      <ul class="submenu" id="${id}Menu">${pages.map(page => `<li>${link(...page)}</li>`).join("")}</ul>
+    </li>`;
+  });
+  nav.innerHTML = `
+    <button aria-controls="mainNavigation" aria-expanded="false" aria-label="Open menu" class="menu-button" type="button"><span aria-hidden="true" class="menu-bars"></span></button>
+    <ul class="menu-list" id="mainNavigation">${items.join("")}<li>${API_DOCS_LINK}</li></ul>`;
+}
+
+// Fills the footer's Explore column from the same list.
+function buildFooterLinks() {
+  const column = document.querySelector(".footer-column");
+  const links = SITE_LINKS.flatMap(group => group.pages || [[group.href, group.label]]);
+  column?.insertAdjacentHTML("beforeend", links.map(([href, label]) => `<a href="${href}">${label}</a>`).join("") + API_DOCS_LINK);
+}
+
+buildHeaderNavigation();
+buildFooterLinks();
+
 // Controls the header navigation and its dropdowns.
 const navigationToggle = document.querySelector(".menu-button");
 const mainNavigation = document.getElementById("mainNavigation");

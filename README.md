@@ -88,7 +88,7 @@ These cutoffs are design choices. They are not rankings calculated from all Pok�
     ├── img/            Poké Ball icons
     └── js/
         ├── api-cache.js    Shared requests, retries, and caching
-        ├── navigation.js   Navigation, loading screen, back-to-top, social links
+        ├── navigation.js   Header and footer links (SITE_LINKS), loading screen, back-to-top, social links
         ├── app.js          Pokémon list
         └── *.js            Page-specific scripts
 ```

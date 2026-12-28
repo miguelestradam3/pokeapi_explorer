@@ -80,6 +80,26 @@ function renderRegionLocationLinks(locations, currentLocationName) {
     return `<a class="info-tag region-location-link" href="${escapeHTML(detailsUrl.href)}">${label}<span aria-hidden="true"> ↗</span></a>`;
   }).join("")}</div>`;
 }
+function methodName(detail) {
+  return titleCase(detail.method?.name || "Unknown");
+}
+// PokéAPI lists one row per encounter slot, so rows with the same method and conditions are combined.
+function summarizeMethods(details = []) {
+  const groups = new Map();
+  details.forEach(detail => {
+    const conditions = (detail.condition_values || []).map(value => titleCase(value.name)).join(", ");
+    const label = methodName(detail) + (conditions ? ` (${conditions})` : "");
+    const group = groups.get(label) || { chance: 0, levels: [] };
+    group.chance += detail.chance || 0;
+    group.levels.push(...[detail.min_level, detail.max_level].filter(Number.isFinite));
+    groups.set(label, group);
+  });
+  return [...groups].map(([label, { chance, levels }]) => {
+    const low = Math.min(...levels), high = Math.max(...levels);
+    const level = levels.length ? `Lv. ${low === high ? low : `${low}–${high}`}` : "";
+    return `<li><span>${escapeHTML(label)}${level ? `<small>${level}</small>` : ""}</span><span class="chance-pill">${chance}%</span></li>`;
+  }).join("");
+}
 function renderEncounterCard(entry) {
   // PokéAPI location records do not include location artwork. Use the
   // Pokémon resource ID to show its matching sprite in the encounter list.
@@ -87,18 +107,23 @@ function renderEncounterCard(entry) {
   const spriteUrl = pokemonId
     ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`
     : "";
+  const allDetails = (entry.version_details || []).flatMap(version => version.encounter_details || []);
+  const methodNames = [...new Set(allDetails.map(methodName))];
+  const methodTags = methodNames.length
+    ? methodNames.map(name => `<span class="info-tag">${escapeHTML(name)}</span>`).join("")
+    : '<span class="flavor-text">Not listed</span>';
   const versions = (entry.version_details || []).map(version => {
-    const methods = (version.encounter_details || []).map(detail => {
-      const conditions = (detail.condition_values || []).map(value => titleCase(value.name)).join(", ");
-      return `${titleCase(detail.method?.name || "Encounter")}: ${detail.chance}%${conditions ? ` (${conditions})` : ""}`;
-    }).join("; ");
-    return `<div class="encounter-version"><strong>${escapeHTML(titleCase(version.version?.name || "Unknown version"))}</strong><span>Max chance: ${escapeHTML(version.max_chance)}%</span><p>${escapeHTML(methods || "Encounter details not listed")}</p></div>`;
+    const methods = summarizeMethods(version.encounter_details);
+    const id = Number(version.version?.url?.split("/").filter(Boolean).pop()) || 0;
+    const color = `hsl(${Math.round(id * 137.508) % 360}, 68%, 36%)`;
+    return `<div class="encounter-version" style="--game-color:${color}"><div class="encounter-version-head"><strong>${escapeHTML(titleCase(version.version?.name || "Unknown version"))}</strong><span>Max ${escapeHTML(version.max_chance)}%</span></div>${methods ? `<ul>${methods}</ul>` : "<p>Encounter details not listed</p>"}</div>`;
   }).join("");
   return `<article class="pokemon-encounter">
     <div class="pokemon-encounter-heading">
       ${spriteUrl ? `<img class="pokemon-encounter-sprite" src="${spriteUrl}" alt="${escapeHTML(titleCase(entry.pokemon.name))}" loading="lazy" onerror="this.hidden=true">` : ""}
       <a href="details.html?id=${encodeURIComponent(entry.pokemon.name)}">${escapeHTML(titleCase(entry.pokemon.name))}</a>
     </div>
+    <div class="encounter-method-row"><span class="encounter-method-label">Encounter method</span>${methodTags}</div>
     <div class="encounter-version-list">${versions || '<span class="flavor-text">No version details listed.</span>'}</div>
   </article>`;
 }

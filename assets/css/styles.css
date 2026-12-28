@@ -3114,3 +3114,41 @@ button:not(.menu-button), .button, .details-button, .hero-button, a.info-tag, .g
 .explorer-stats .fact-box { padding: 8px 4px; text-align: center; }
 .explorer-effect { flex: 1; margin: 12px 0; color: #666; font-size: .82rem; }
 @media (max-width: 520px) { .abilities-toolbar { grid-template-columns: 1fr; } }
+
+/* Location details: each Pokémon's encounter methods, shown above the per-game figures. */
+.encounter-method-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.encounter-method-label { margin-right: 4px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+/* Rounded corners for boxes, cards, and labels, matching the pill-shaped buttons. */
+.info-tag, .type-badge, .count-pill { border-radius: 999px !important; }
+.fact-box, .metadata-item, .stat-track, .stat-fill, .search-box, .filter-control, .filter-control select, .sprite-tile, .evolution-step { border-radius: 16px !important; }
+.hero, .detail-hero, .detail-art, .card-art, .pokemon-card, .info-panel, .location-card, .location-detail-hero, .pokemon-encounter, .status-message { border-radius: 22px !important; }
+.pokemon-card, .location-card { overflow: hidden; }
+
+/* Encounter information: one colored card per game, with one row per method or place. */
+.where-to-find { grid-column: 1 / -1; }
+.game-encounter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); align-items: start; gap: 12px; }
+.game-encounters, .encounter-version { min-width: 0; border: 1px solid var(--line); border-top: 5px solid var(--game-color); border-radius: 16px; background: #fff; }
+.game-encounters summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; cursor: pointer; }
+.game-encounters summary strong { color: var(--game-color); font-size: 1rem; }
+.game-encounters summary span { color: var(--muted); font-size: .76rem; font-weight: 800; }
+.game-encounters summary::after { content: "+"; font-weight: 900; }
+.game-encounters[open] summary::after { content: "\2212"; }
+.game-encounters summary span { margin-left: auto; }
+.method-group { padding: 0 14px 12px; }
+.method-group h5 { display: inline-block; margin: 4px 0 6px; padding: 4px 12px; border-radius: 999px; color: #fff; background: var(--game-color); font-size: .74rem; font-weight: 800; }
+.method-group ul, .encounter-version ul { margin: 0; padding: 0; list-style: none; }
+.method-group li, .encounter-version li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #eee; font-size: .82rem; }
+.method-group .encounter-name { min-width: 0; overflow-wrap: anywhere; }
+.chance-pill { flex: none; padding: 2px 9px; border-radius: 999px; color: #111; background: #f1f1f1; font-size: .76rem; font-weight: 800; }
+.encounter-version-list { grid-template-columns: repeat(auto-fill, minmax(min(190px, 100%), 1fr)); align-items: start; }
+.encounter-version { display: block; padding: 10px 12px; }
+.encounter-version-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.encounter-version .encounter-version-head strong { color: var(--game-color); }
+.encounter-version li small { display: block; color: var(--muted); }
+.pokemon-encounter-heading > a { color: #111; font-size: 1.05rem; font-weight: 900; text-decoration: none; }
+
+/* Item details: each carrier Pokémon with its encounter methods. */
+.carrier-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e5e5; font-size: .82rem; }
+.carrier-row b { margin-right: auto; }
+.metadata-item .carrier-row .info-tag { margin: 0; color: #333; font-size: .74rem; letter-spacing: 0; text-transform: none; }
