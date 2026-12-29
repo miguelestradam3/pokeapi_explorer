@@ -2,7 +2,12 @@
 // The whole list loads once, then searching, filtering, and paging happen in the browser.
 const API_URL = "https://pokeapi.co/api/v2";
 const PAGE_SIZE = 24;
+const GENERATION_ORDER = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"];
 const kind = document.body.dataset.explorer;
+const {
+  titleCase, escapeHTML, cleanMarkup, resourceId, generationLabel, debounce,
+  fetchJSON, mapWithConcurrency, loadWithCache, queryGraphQL, signalPageReady
+} = window.PokeApiHelper;
 
 const grid = document.getElementById("explorerGrid");
 const statusMessage = document.getElementById("statusMessage");
@@ -18,40 +23,23 @@ let allEntries = [];
 let filteredEntries = [];
 let currentPage = 1;
 
-function titleCase(value = "") {
-  return String(value).replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
-}
-
-function generationLabel(value) {
-  return value ? `Generation ${value.replace("generation-", "").toUpperCase()}` : "Unknown generation";
-}
-
-// Replaces PokéAPI's reference markup and the effect chance placeholder.
-function cleanText(text = "", chance) {
-  return text.replace(/\[([^\]]*)\]\{[^:}]+:([^}]+)\}/g, (match, label, name) => label || titleCase(name))
-    .replace(/\$effect_chance/g, chance ?? "").replace(/\s+/g, " ");
-}
-
-const idFromUrl = url => Number(url.split("/").filter(Boolean).pop());
-const restGet = url => window.PokeApiHelper.fetchJSON(url);
-const restMany = (list, callback) => window.PokeApiHelper.mapWithConcurrency(list, 8, callback);
+const restMany = (list, callback) => mapWithConcurrency(list, 8, callback);
 
 // Creates one list entry per REST result, ready for filter values to be added.
 async function restEntries(resource) {
-  const { results } = await restGet(`${API_URL}/${resource}?limit=3000`);
-  return new Map(results.map(item => [item.name, { id: idFromUrl(item.url), name: item.name, label: titleCase(item.name), effect: "" }]));
+  const { results } = await fetchJSON(`${API_URL}/${resource}?limit=3000`);
+  return new Map(results.map(item => [item.name, { id: resourceId(item.url), name: item.name, label: titleCase(item.name), effect: "" }]));
 }
 
 // Labels entries by walking a short list, such as types, instead of requesting every entry.
 async function restGroup(entries, resource, listProperty, field) {
-  const { results } = await restGet(`${API_URL}/${resource}?limit=100`);
+  const { results } = await fetchJSON(`${API_URL}/${resource}?limit=100`);
   await restMany(results, async group => {
-    const record = await restGet(group.url);
-    record[listProperty].forEach(item => { const entry = entries.get(item.name); if (entry) entry[field] = record.name; });
+    const record = await fetchJSON(group.url);
+    record[listProperty].forEach(item => {
+      const entry = entries.get(item.name);
+      if (entry) entry[field] = record.name;
+    });
   });
 }
 
@@ -60,7 +48,7 @@ const CONFIGS = {
     cacheKey: "move_catalog_v1",
     detail: entry => `move-details.html?move=${encodeURIComponent(entry.name)}`,
     async graphql() {
-      const data = await window.PokeApiHelper.queryGraphQL(`{
+      const data = await queryGraphQL(`{
         move(order_by: {id: asc}) {
           id name power pp accuracy move_effect_chance
           type { name }
@@ -74,12 +62,16 @@ const CONFIGS = {
         id: move.id, name: move.name, label: move.movenames?.[0]?.name || titleCase(move.name),
         type: move.type?.name, damageClass: move.movedamageclass?.name, generation: move.generation?.name,
         power: move.power, accuracy: move.accuracy, pp: move.pp,
-        effect: cleanText(move.moveeffect?.moveeffecteffecttexts?.[0]?.short_effect, move.move_effect_chance)
+        effect: cleanMarkup(move.moveeffect?.moveeffecteffecttexts?.[0]?.short_effect || "", move.move_effect_chance)
       }));
     },
     async rest() {
       const entries = await restEntries("move");
-      await Promise.all([restGroup(entries, "type", "moves", "type"), restGroup(entries, "move-damage-class", "moves", "damageClass"), restGroup(entries, "generation", "moves", "generation")]);
+      await Promise.all([
+        restGroup(entries, "type", "moves", "type"),
+        restGroup(entries, "move-damage-class", "moves", "damageClass"),
+        restGroup(entries, "generation", "moves", "generation")
+      ]);
       return [...entries.values()];
     },
     body(entry) {
@@ -93,7 +85,7 @@ const CONFIGS = {
     cacheKey: "ability_catalog_v1",
     detail: entry => `ability-details.html?ability=${encodeURIComponent(entry.name)}`,
     async graphql() {
-      const data = await window.PokeApiHelper.queryGraphQL(`{
+      const data = await queryGraphQL(`{
         ability(where: {is_main_series: {_eq: true}}, order_by: {id: asc}) {
           id name
           generation { name }
@@ -103,7 +95,7 @@ const CONFIGS = {
       }`);
       return data.ability.map(ability => ({
         id: ability.id, name: ability.name, label: ability.abilitynames?.[0]?.name || titleCase(ability.name),
-        generation: ability.generation?.name, effect: cleanText(ability.abilityeffecttexts?.[0]?.short_effect)
+        generation: ability.generation?.name, effect: cleanMarkup(ability.abilityeffecttexts?.[0]?.short_effect || "")
       }));
     },
     async rest() {
@@ -119,7 +111,7 @@ const config = CONFIGS[kind];
 
 // Uses one GraphQL request when possible, and saves the list for a day.
 function loadCatalog() {
-  return window.PokeApiHelper.loadWithCache(config.cacheKey, async () => {
+  return loadWithCache(config.cacheKey, async () => {
     try {
       const entries = await config.graphql();
       if (!entries.length) throw new Error("The GraphQL service returned nothing.");
@@ -140,16 +132,14 @@ function updateUrl() {
   window.history.replaceState(null, "", url.href);
 }
 
-function createCard(entry) {
-  const returnUrl = new URL(window.location.href);
-  returnUrl.hash = "explorer";
+function createCard(entry, encodedReturn) {
   return `
     <article class="pokemon-card explorer-card">
       <span class="card-number">#${String(entry.id).padStart(3, "0")}</span>
       <h3 class="card-name">${escapeHTML(entry.label)}</h3>
       ${config.body(entry)}
       <p class="explorer-effect">${escapeHTML(entry.effect)}</p>
-      <a class="details-button" href="${escapeHTML(`${config.detail(entry)}&return=${encodeURIComponent(returnUrl.href)}`)}" aria-label="View ${escapeHTML(entry.label)} details">View details <span aria-hidden="true">→</span></a>
+      <a class="details-button" href="${escapeHTML(`${config.detail(entry)}&return=${encodedReturn}`)}" aria-label="View ${escapeHTML(entry.label)} details">View details <span aria-hidden="true">→</span></a>
     </article>`;
 }
 
@@ -157,8 +147,11 @@ function renderPage() {
   const totalPages = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
   currentPage = Math.min(Math.max(1, currentPage), totalPages);
   updateUrl();
+  const returnUrl = new URL(window.location.href);
+  returnUrl.hash = "explorer";
+  const encodedReturn = encodeURIComponent(returnUrl.href);
   const start = (currentPage - 1) * PAGE_SIZE;
-  grid.innerHTML = filteredEntries.slice(start, start + PAGE_SIZE).map(createCard).join("");
+  grid.innerHTML = filteredEntries.slice(start, start + PAGE_SIZE).map(entry => createCard(entry, encodedReturn)).join("");
   resultCount.textContent = filteredEntries.length.toLocaleString();
   pageLabel.textContent = `Page ${currentPage} of ${totalPages}`;
   prevButton.disabled = currentPage === 1;
@@ -169,13 +162,14 @@ function renderPage() {
 
 function applyFilters() {
   const query = searchInput.value.trim().toLowerCase();
+  const slugQuery = query.replace(/\s+/g, "-");
+  const idQuery = query.replace(/^#/, "");
   filteredEntries = allEntries.filter(entry =>
-    (!query || entry.label.toLowerCase().includes(query) || entry.name.includes(query.replace(/\s+/g, "-")) || String(entry.id) === query.replace(/^#/, ""))
+    (!query || entry.label.toLowerCase().includes(query) || entry.name.includes(slugQuery) || String(entry.id) === idQuery)
     && filters.every(select => !select.value || entry[select.dataset.field] === select.value));
   const [field, direction] = sortFilter.value.split("-");
   filteredEntries.sort((a, b) => {
     if (field === "name") return (direction === "asc" ? 1 : -1) * a.label.localeCompare(b.label);
-    // Entries without a number for the chosen field always go last.
     const first = a[field], second = b[field];
     if (first == null || second == null) return (first == null) - (second == null);
     return (direction === "asc" ? first - second : second - first) || a.id - b.id;
@@ -188,7 +182,7 @@ function resetAndApply() {
   applyFilters();
 }
 
-searchInput.addEventListener("input", resetAndApply);
+searchInput.addEventListener("input", debounce(resetAndApply));
 [...filters, sortFilter].forEach(select => select.addEventListener("change", resetAndApply));
 [[prevButton, -1], [nextButton, 1]].forEach(([button, step]) => button.addEventListener("click", () => {
   currentPage += step;
@@ -210,8 +204,11 @@ async function initializeExplorer() {
       const field = select.dataset.field;
       const values = [...new Set(allEntries.map(entry => entry[field]).filter(Boolean))];
       // Generations sort by release order rather than alphabetically.
-      if (field === "generation") values.sort((a, b) => ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"].indexOf(a.split("-")[1]) - ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"].indexOf(b.split("-")[1]));
-      else values.sort();
+      if (field === "generation") {
+        values.sort((a, b) => GENERATION_ORDER.indexOf(a.split("-")[1]) - GENERATION_ORDER.indexOf(b.split("-")[1]));
+      } else {
+        values.sort();
+      }
       select.insertAdjacentHTML("beforeend", values.map(value => `<option value="${escapeHTML(value)}">${escapeHTML(field === "generation" ? generationLabel(value) : titleCase(value))}</option>`).join(""));
       select.value = params.get(field) || "";
       if (select.selectedIndex < 0) select.selectedIndex = 0;
@@ -227,7 +224,7 @@ async function initializeExplorer() {
     statusMessage.textContent = "Could not load data from PokéAPI. Refresh the page to try again.";
     console.error(error);
   } finally {
-    window.PokeApiHelper.signalPageReady();
+    signalPageReady();
   }
 }
 

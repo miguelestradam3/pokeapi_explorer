@@ -41,6 +41,10 @@ button, input, select {
   font: inherit;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
 /* Builds the horizontal header and separates it from the page content. */
 
 .site-header {
@@ -82,14 +86,6 @@ button, input, select {
 .brand-accent {
   color: var(--red);
 }
-
-/* Aligns the navigation links. */
-
-
-
-/* Highlights the active navigation link. */
-
-
 
 /* Constrains the page width and centers its content. */
 
@@ -1632,14 +1628,6 @@ body {
   border: 2px solid #fff;
 }
 
-/* Keeps navigation links white and readable on the dark header. */
-
-
-
-/* Highlights active and hovered navigation links without introducing color. */
-
-
-
 /* Uses the Poké Ball artwork as the shared site and footer logo mark. */
 
 .site-header .brand-mark,
@@ -1671,16 +1659,6 @@ body {
 .footer-wordmark {
   white-space: nowrap;
 }
-
-/* Adds Pokémon-inspired red and yellow states to the header navigation. */
-
-
-
-
-
-
-
-
 
 /* Gives the game and region search controls a balanced layout on the dedicated game page. */
 
@@ -1926,10 +1904,6 @@ body {
   z-index: 1000;
 }
 
-/* Hides the phone menu button on desktop layouts. */
-
-
-
 /* Turns the main navigation into an anchored dropdown on phone-sized screens. */
 
 @media (max-width: 700px) {
@@ -1938,18 +1912,6 @@ body {
     height: 65px;
     padding: 0 5%;
   }
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
 }
 
 /* Covers each page until its initial content and API data are ready. */
@@ -3386,7 +3348,7 @@ button:not(.menu-button), .button, .details-button, .hero-button, a.info-tag, .g
 
 .legal-service-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
   margin-top: 14px;
 }

@@ -1,5 +1,7 @@
 // Loads and renders every field returned by the PokéAPI Ability endpoint.
 const API_URL = "https://pokeapi.co/api/v2";
+const { titleCase, escapeHTML, generationLabel, loadWithCache, signalPageReady } = window.PokeApiHelper;
+
 const abilityDetail = document.getElementById("abilityDetail");
 const abilityDetailStatus = document.getElementById("abilityDetailStatus");
 const params = new URLSearchParams(window.location.search);
@@ -7,7 +9,6 @@ const abilityIdentifier = params.get("ability");
 const returnUrl = params.get("return");
 const backLink = document.querySelector(".back-link");
 
-// Preserve the Pokémon profile that the user came from.
 if (returnUrl) {
   try {
     const parsed = new URL(returnUrl, window.location.href);
@@ -26,24 +27,8 @@ if (returnUrl) {
   }
 }
 
-// Retrieves a JSON resource, reusing a saved copy for up to a day.
-async function fetchJSON(url) {
-  return window.PokeApiHelper.loadWithCache(`detail_v1:${url}`, async () => window.PokeApiHelper.fetchJSON(url));
-}
-
-function titleCase(value = "") {
-  return String(value).replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-// Formats a generation slug with its Roman numeral in capitals, such as "Generation III".
-function generationLabel(value) {
-  return `Generation ${value.replace("generation-", "").toUpperCase()}`;
-}
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[character]));
+function fetchJSON(url) {
+  return loadWithCache(`detail_v1:${url}`, () => window.PokeApiHelper.fetchJSON(url));
 }
 
 function safeURL(url) {
@@ -81,7 +66,6 @@ function metadataList(items) {
   return `<div class="metadata-list">${items.join("")}</div>`;
 }
 
-// Converts a PokéAPI language code into the language's full English name.
 function languageLabel(language) {
   const code = language?.name;
   if (!code) return "Unknown language";
@@ -122,7 +106,7 @@ function renderAbility(ability) {
   const generation = ability.generation;
 
   abilityDetail.innerHTML = `
-    <section class="detail-hero"><div class="detail-art"><img src="assets/img/pokeball-512.png" alt="Poké Ball ability icon"></div>
+    <section class="detail-hero"><div class="detail-art"><img src="assets/img/pokeball-512.png" alt="Poké Ball ability icon" decoding="async"></div>
       <div><p class="detail-number">POKÉMON ABILITY · #${escapeHTML(ability.id)}</p>
         <h1 class="detail-title">${escapeHTML(titleCase(ability.name))}</h1>
         <p class="flavor-text">${escapeHTML(englishEffect?.short_effect || englishEffect?.effect || "No English summary is available.")}</p>
@@ -159,7 +143,7 @@ function renderAbility(ability) {
 async function initializeAbility() {
   if (!abilityIdentifier) {
     abilityDetailStatus.textContent = "No ability was selected. Return to a Pokémon profile and choose an ability.";
-    window.PokeApiHelper.signalPageReady();
+    signalPageReady();
     return;
   }
   try {
@@ -171,7 +155,7 @@ async function initializeAbility() {
     abilityDetailStatus.textContent = "Unable to load this ability. Check its name and try again.";
     console.error(error);
   } finally {
-    window.PokeApiHelper.signalPageReady();
+    signalPageReady();
   }
 }
 

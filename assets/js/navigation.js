@@ -154,6 +154,36 @@ if (footerContent) {
   footerContent.appendChild(socialRow);
 }
 
+const PAGE_LOADER_MESSAGES = {
+  "index.html": "Loading Pok\u00e9dex...",
+  "details.html": "Loading Pok\u00e9mon details...",
+  "moves.html": "Loading moves...",
+  "move-details.html": "Loading move details...",
+  "abilities.html": "Loading abilities...",
+  "ability-details.html": "Loading ability details...",
+  "items.html": "Loading items...",
+  "item-details.html": "Loading item details...",
+  "games.html": "Loading game data...",
+  "game-details.html": "Loading game details...",
+  "locations.html": "Loading locations...",
+  "location-details.html": "Loading location details...",
+  "evolutions.html": "Loading evolution data...",
+  "legendary.html": "Loading Legendary and Mythical Pok\u00e9mon...",
+  "about.html": "Loading About & Credits...",
+  "privacy.html": "Loading Privacy Policy...",
+  "terms.html": "Loading Terms and Conditions...",
+  "cookies.html": "Loading Cookie Policy...",
+  "disclaimer.html": "Loading Disclaimer...",
+  "copyright.html": "Loading Copyright and Takedown...",
+  "accessibility.html": "Loading Accessibility..."
+};
+
+// Picks a contextual loading label for the target page during cross-page requests.
+function getLoaderMessageForUrl(url) {
+  const fileName = url.pathname.split("/").pop() || "index.html";
+  return PAGE_LOADER_MESSAGES[fileName] || "Loading page...";
+}
+
 // Hides the shared loading screen and restores page scrolling.
 window.hidePageLoader = function () {
   if (!pageLoader) return;
@@ -162,7 +192,7 @@ window.hidePageLoader = function () {
   document.body.classList.remove("page-loading");
 };
 
-// Shows the shared loading screen again for a new round of initial data loading.
+// Shows the shared loading screen again for a new round of initial data loading or navigation.
 window.showPageLoader = function (message) {
   if (!pageLoader) return;
   const status = pageLoader.querySelector("p");
@@ -172,13 +202,49 @@ window.showPageLoader = function (message) {
   document.body.classList.add("page-loading");
 };
 
+// Shows the loading screen before programmatic navigation to another page.
+window.navigateWithLoader = function (href, message) {
+  try {
+    const targetUrl = new URL(href, window.location.href);
+    window.showPageLoader(message || getLoaderMessageForUrl(targetUrl));
+    window.location.href = targetUrl.href;
+  } catch (error) {
+    window.location.href = href;
+  }
+};
+
 // Static pages are ready after browser resources load; data pages signal readiness after their API work.
 if (document.body.dataset.loadingMode === "static") {
-  window.addEventListener("load", window.hidePageLoader, { once: true });
+  if (document.readyState === "complete") window.hidePageLoader();
+  else window.addEventListener("load", window.hidePageLoader, { once: true });
 } else {
   window.addEventListener("page-data-ready", window.hidePageLoader, { once: true });
   if (window.__pokePageDataReady) window.hidePageLoader();
 }
+
+// Ensures Back/Forward cache restores never leave the loading overlay visible.
+window.addEventListener("pageshow", event => {
+  if (event.persisted || document.body.dataset.loadingMode === "static" || window.__pokePageDataReady) {
+    window.hidePageLoader();
+  }
+});
+
+// Displays the shared loading screen as soon as a visitor requests another internal page.
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest("a[href]");
+  if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+
+  try {
+    const targetUrl = new URL(link.href, window.location.href);
+    if (targetUrl.origin !== window.location.origin) return;
+    if (targetUrl.pathname === window.location.pathname && targetUrl.search === window.location.search) return;
+    window.showPageLoader(getLoaderMessageForUrl(targetUrl));
+  } catch (error) {
+    // Ignores malformed or non-URL links such as javascript: or mailto:.
+  }
+});
 
 // Opens or closes the phone menu and keeps its accessible state in sync.
 function setNavigationOpen(isOpen) {

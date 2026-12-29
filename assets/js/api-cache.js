@@ -1,8 +1,9 @@
-// Provides a shared PokéAPI GraphQL client, retryable REST fetcher, and persistent cache.
+// Provides a shared PokéAPI GraphQL client, retryable REST fetcher, persistent cache, and formatting helpers.
 (() => {
   const GRAPHQL_URL = "https://graphql.pokeapi.co/v1beta2";
   const CACHE_PREFIX = "pokedex_cache_v1:";
   const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
+  const ESCAPE_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const memoryCache = new Map();
   const inFlightRequests = new Map();
 
@@ -13,6 +14,27 @@
     } catch (error) {
       return false;
     }
+  }
+
+  // Evicts oldest cached detail entries first so large catalog caches survive storage pressure.
+  function evictCacheEntries() {
+    const entries = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (!key?.startsWith(CACHE_PREFIX)) continue;
+      let savedAt = 0;
+      try {
+        savedAt = JSON.parse(window.localStorage.getItem(key) || "{}").savedAt || 0;
+      } catch (error) {
+        savedAt = 0;
+      }
+      const isDetail = key.includes(":detail_");
+      entries.push({ key, savedAt, isDetail });
+    }
+
+    entries.sort((a, b) => Number(b.isDetail) - Number(a.isDetail) || a.savedAt - b.savedAt);
+    const removeCount = Math.max(1, Math.ceil(entries.length * 0.35));
+    entries.slice(0, removeCount).forEach(entry => window.localStorage.removeItem(entry.key));
   }
 
   // Reads a cached value from memory first, then persistent browser storage when still fresh.
@@ -46,15 +68,16 @@
     const entry = { savedAt: Date.now(), data };
     memoryCache.set(key, entry);
     if (!storageAllowed()) return;
+
+    const storageKey = `${CACHE_PREFIX}${key}`;
+    const serialized = JSON.stringify(entry);
     try {
-      window.localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
+      window.localStorage.setItem(storageKey, serialized);
     } catch (error) {
-      // Clears older Pokédex cache entries if browser storage is full, then retries once.
+      // Evicts older entries first if browser storage is full, then retries once.
       try {
-        Object.keys(window.localStorage)
-          .filter(storageKey => storageKey.startsWith(CACHE_PREFIX))
-          .forEach(storageKey => window.localStorage.removeItem(storageKey));
-        window.localStorage.setItem(`${CACHE_PREFIX}${key}`, JSON.stringify(entry));
+        evictCacheEntries();
+        window.localStorage.setItem(storageKey, serialized);
       } catch (retryError) {
         // Keeps the value in memory when persistent storage is unavailable.
       }
@@ -153,6 +176,48 @@
     return results;
   }
 
+  // Formats PokéAPI hyphenated slugs as readable title-cased labels.
+  function titleCase(value = "") {
+    return String(value).replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+
+  // Escapes HTML special characters before inserting API text into templates.
+  function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, character => ESCAPE_MAP[character]);
+  }
+
+  // Replaces PokéAPI inline reference markup and $effect_chance placeholders.
+  function cleanMarkup(text = "", effectChance) {
+    return String(text)
+      .replace(/\[([^\]]*)\]\{[^:}]+:([^}]+)\}/g, (match, label, name) => label || titleCase(name))
+      .replace(/\$effect_chance/g, effectChance ?? "")
+      .replace(/\s+/g, " ");
+  }
+
+  // Extracts the numeric ID from a PokéAPI resource object or URL.
+  function resourceId(urlOrResource) {
+    const url = typeof urlOrResource === "string" ? urlOrResource : urlOrResource?.url || "";
+    const match = url.match(/\/(\d+)\/?$/);
+    return match ? Number(match[1]) : 0;
+  }
+
+  // Formats a generation slug (e.g. "generation-iii") as "Generation III".
+  function generationLabel(value = "") {
+    return value ? `Generation ${value.replace("generation-", "").toUpperCase()}` : "Unknown generation";
+  }
+
+  // Coalesces rapid input events (such as live typing) without delaying initial renders.
+  function debounce(callback, delayMs = 120) {
+    let timerId = null;
+    return (...args) => {
+      if (timerId !== null) window.clearTimeout(timerId);
+      timerId = window.setTimeout(() => {
+        timerId = null;
+        callback(...args);
+      }, delayMs);
+    };
+  }
+
   // Marks initial page data as ready even if navigation.js runs after a fast cached load.
   function signalPageReady() {
     window.__pokePageDataReady = true;
@@ -166,6 +231,12 @@
     queryGraphQL,
     fetchJSON,
     mapWithConcurrency,
+    titleCase,
+    escapeHTML,
+    cleanMarkup,
+    resourceId,
+    generationLabel,
+    debounce,
     signalPageReady
   };
 })();

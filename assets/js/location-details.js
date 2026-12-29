@@ -1,6 +1,8 @@
 // Detailed PokéAPI location explorer.
 const API_BASE = "https://pokeapi.co/api/v2";
 const ENCOUNTERS_PAGE_SIZE = 5;
+const { titleCase, escapeHTML, resourceId, loadWithCache, mapWithConcurrency, signalPageReady } = window.PokeApiHelper;
+
 const areaEncountersMap = new Map();
 const titleElement = document.getElementById("locationDetailTitle");
 const subtitleElement = document.getElementById("locationDetailSubtitle");
@@ -11,7 +13,6 @@ const locationId = locationDetailParams.get("id");
 const returnUrl = locationDetailParams.get("return");
 const backToLocationsLink = document.querySelector(".back-link");
 
-// Return to the exact locations explorer state when the visitor came from it.
 if (backToLocationsLink && returnUrl) {
   try {
     const parsedReturnUrl = new URL(returnUrl, window.location.href);
@@ -29,39 +30,24 @@ if (backToLocationsLink && returnUrl) {
   }
 }
 
-function titleCase(value = "") {
-  return value.split("-").map(word => word ? word[0].toUpperCase() + word.slice(1) : "").join(" ");
-}
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-}
 function getEnglishName(names = []) {
   return names.find(item => item.language?.name === "en")?.name || "";
 }
-async function fetchJSON(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`PokéAPI request failed (${response.status}): ${url}`);
-  return response.json();
+
+function fetchJSON(url) {
+  return loadWithCache(`detail_v1:${url}`, () => window.PokeApiHelper.fetchJSON(url));
 }
-async function mapLimit(items, limit, callback) {
-  const output = new Array(items.length);
-  let cursor = 0;
-  await Promise.all(Array.from({length: Math.min(limit, items.length)}, async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      output[index] = await callback(items[index], index);
-    }
-  }));
-  return output;
-}
+
 function metadata(label, value) {
   if (value === null || value === undefined || value === "") return "";
   return `<div class="metadata-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`;
 }
+
 function tagList(items, getLabel = item => item.name) {
   if (!items?.length) return '<p class="flavor-text">No information listed by PokéAPI.</p>';
   return `<div class="tag-cloud">${items.map(item => `<span class="info-tag">${escapeHTML(getLabel(item))}</span>`).join("")}</div>`;
 }
+
 function renderRegionLocationLinks(locations, currentLocationName) {
   const otherLocations = (locations || [])
     .filter(item => item.name !== currentLocationName)
@@ -70,7 +56,7 @@ function renderRegionLocationLinks(locations, currentLocationName) {
   if (!otherLocations.length) return '<p class="flavor-text">No other locations are listed in this region.</p>';
 
   return `<div class="tag-cloud">${otherLocations.map(item => {
-    const id = item.url?.match(/\/location\/(\d+)\/?$/)?.[1];
+    const id = resourceId(item.url);
     const label = escapeHTML(titleCase(item.name));
     if (!id) return `<span class="info-tag">${label}</span>`;
 
@@ -80,10 +66,11 @@ function renderRegionLocationLinks(locations, currentLocationName) {
     return `<a class="info-tag region-location-link" href="${escapeHTML(detailsUrl.href)}">${label}<span aria-hidden="true"> ↗</span></a>`;
   }).join("")}</div>`;
 }
+
 function methodName(detail) {
   return titleCase(detail.method?.name || "Unknown");
 }
-// PokéAPI lists one row per encounter slot, so rows with the same method and conditions are combined.
+
 function summarizeMethods(details = []) {
   const groups = new Map();
   details.forEach(detail => {
@@ -100,10 +87,9 @@ function summarizeMethods(details = []) {
     return `<li><span>${escapeHTML(label)}${level ? `<small>${level}</small>` : ""}</span><span class="chance-pill">${chance}%</span></li>`;
   }).join("");
 }
+
 function renderEncounterCard(entry) {
-  // PokéAPI location records do not include location artwork. Use the
-  // Pokémon resource ID to show its matching sprite in the encounter list.
-  const pokemonId = entry.pokemon?.url?.match(/\/pokemon\/(\d+)\/?$/)?.[1];
+  const pokemonId = resourceId(entry.pokemon?.url);
   const spriteUrl = pokemonId
     ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemonId}.png`
     : "";
@@ -114,19 +100,20 @@ function renderEncounterCard(entry) {
     : '<span class="flavor-text">Not listed</span>';
   const versions = (entry.version_details || []).map(version => {
     const methods = summarizeMethods(version.encounter_details);
-    const id = Number(version.version?.url?.split("/").filter(Boolean).pop()) || 0;
+    const id = resourceId(version.version);
     const color = `hsl(${Math.round(id * 137.508) % 360}, 68%, 36%)`;
     return `<div class="encounter-version" style="--game-color:${color}"><div class="encounter-version-head"><strong>${escapeHTML(titleCase(version.version?.name || "Unknown version"))}</strong><span>Max ${escapeHTML(version.max_chance)}%</span></div>${methods ? `<ul>${methods}</ul>` : "<p>Encounter details not listed</p>"}</div>`;
   }).join("");
   return `<article class="pokemon-encounter">
     <div class="pokemon-encounter-heading">
-      ${spriteUrl ? `<img class="pokemon-encounter-sprite" src="${spriteUrl}" alt="${escapeHTML(titleCase(entry.pokemon.name))}" loading="lazy" onerror="this.hidden=true">` : ""}
+      ${spriteUrl ? `<img class="pokemon-encounter-sprite" src="${spriteUrl}" alt="${escapeHTML(titleCase(entry.pokemon.name))}" loading="lazy" decoding="async" onerror="this.hidden=true">` : ""}
       <a href="details.html?id=${encodeURIComponent(entry.pokemon.name)}">${escapeHTML(titleCase(entry.pokemon.name))}</a>
     </div>
     <div class="encounter-method-row"><span class="encounter-method-label">Encounter method</span>${methodTags}</div>
     <div class="encounter-version-list">${versions || '<span class="flavor-text">No version details listed.</span>'}</div>
   </article>`;
 }
+
 function renderArea(area) {
   const encounterMethods = (area.encounter_method_rates || []).map(entry => {
     const method = titleCase(entry.encounter_method?.name || "Unknown method");
@@ -153,9 +140,10 @@ function renderArea(area) {
     <h4>Encounter methods & rates</h4><div class="metadata-list">${encounterMethods || '<p class="flavor-text">No encounter method rates listed.</p>'}</div>
     <h4>Pokémon encounters (${allEncounters.length})</h4><div class="pokemon-encounter-list">${encounters || '<p class="flavor-text">No Pokémon encounters listed for this area.</p>'}</div>${showMoreControls}</article>`;
 }
+
 function renderLocation(location, region, areas) {
   areaEncountersMap.clear();
-  const generationTags = (location.game_indices || []).map(item => ({name: item.generation ? `Generation ${item.generation.name.replace("generation-", "").toUpperCase()}` : "Unknown generation"}));
+  const generationTags = (location.game_indices || []).map(item => ({ name: item.generation ? `Generation ${item.generation.name.replace("generation-", "").toUpperCase()}` : "Unknown generation" }));
   const regionName = getEnglishName(region?.names) || titleCase(region?.name || location.region?.name || "Unknown region");
   const names = getEnglishName(location.names);
   titleElement.textContent = titleCase(location.name);
@@ -183,13 +171,14 @@ function renderLocation(location, region, areas) {
     </section>
     <section class="location-detail-areas"><div class="results-heading"><div><p class="eyebrow">EXPLORE THIS PLACE</p><h2>Areas <span class="count-pill">${areaCount}</span></h2></div></div><div class="location-area-detail-grid">${areas.map(renderArea).join("") || '<p class="status-message">No areas are listed for this location.</p>'}</div></section>`;
 }
+
 async function initializeLocationDetails() {
   try {
     if (!locationId || !/^\d+$/.test(locationId)) throw new Error("No valid location ID was provided.");
     const location = await fetchJSON(`${API_BASE}/location/${locationId}/`);
     const [region, areas] = await Promise.all([
       location.region?.url ? fetchJSON(location.region.url) : Promise.resolve(null),
-      mapLimit(location.areas || [], 3, async resource => {
+      mapWithConcurrency(location.areas || [], 6, async resource => {
         try { return await fetchJSON(resource.url); }
         catch (error) { console.warn(`Could not load area ${resource.name}`, error); return null; }
       })
@@ -201,9 +190,10 @@ async function initializeLocationDetails() {
     statusElement.textContent = "Could not load this location. Return to the locations explorer and choose another place.";
     console.error("Location details request failed:", error);
   } finally {
-    window.dispatchEvent(new Event("page-data-ready"));
+    signalPageReady();
   }
 }
+
 contentElement.addEventListener("click", event => {
   const button = event.target.closest(".show-more-encounters");
   if (!button) return;

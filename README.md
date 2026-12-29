@@ -16,7 +16,7 @@ There is no build step, no npm install, and no API key.
    VS Code Live Server or XAMPP also work.
 3. Open <http://localhost:8000> in your browser.
 
-An internet connection is required, because Pokémon data, images, fonts, and Bootstrap are loaded online.
+An internet connection is required, because Pokémon data, images, and fonts are loaded online.
 
 ## Features
 
@@ -107,7 +107,7 @@ These cutoffs are design choices. They are not rankings calculated from all Pok�
 ## Credits and license
 
 - Data from [PokéAPI](https://pokeapi.co/); images from [PokeAPI/sprites](https://github.com/PokeAPI/sprites).
-- Layout uses [Bootstrap 5.3.9](https://getbootstrap.com/) and the Nunito font.
+- Layout uses custom responsive CSS and the Nunito font.
 - The code is released into the public domain under [The Unlicense](LICENSE).
 - Pokémon names and artwork belong to their respective owners. This is a fan-made, educational project.
 

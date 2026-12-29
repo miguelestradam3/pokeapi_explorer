@@ -1,5 +1,7 @@
 // Uses PokéAPI to retrieve game version, version-group, and generation records.
 const API_URL = "https://pokeapi.co/api/v2";
+const { titleCase, escapeHTML, resourceId, loadWithCache, signalPageReady } = window.PokeApiHelper;
+
 const gameDetail = document.getElementById("gameDetail");
 const gameDetailStatus = document.getElementById("gameDetailStatus");
 const gameParams = new URLSearchParams(window.location.search);
@@ -7,7 +9,6 @@ const gameIdentifier = gameParams.get("version");
 const returnUrl = gameParams.get("return");
 const backLink = document.querySelector(".back-link");
 
-// Keeps the Pokémon details page as the return destination when opened from a Pokémon profile.
 if (returnUrl) {
   try {
     const parsedReturnUrl = new URL(returnUrl, window.location.href);
@@ -20,41 +21,24 @@ if (returnUrl) {
   }
 }
 
-// Retrieves a JSON resource and reports unsuccessful API responses.
-async function fetchJSON(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`PokéAPI request failed (${response.status})`);
-  return response.json();
+function fetchJSON(url) {
+  return loadWithCache(`detail_v1:${url}`, () => window.PokeApiHelper.fetchJSON(url));
 }
 
-// Converts API slugs into readable labels.
-function titleCase(value = "") {
-  return value.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-// Escapes API-provided values before inserting them into HTML.
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
-}
-
-// Formats a localized name when one is available, falling back to the API slug.
 function localizedName(names, fallback) {
   const englishName = names?.find(entry => entry.language?.name === "en");
   return englishName?.name || titleCase(fallback);
 }
 
-// Builds the same metadata tiles used throughout the Pokédex detail pages.
 function metadataItem(label, value) {
   return `<div class="metadata-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value ?? "Not listed")}</strong></div>`;
 }
 
-// Creates name tags for related resources.
 function resourceTags(items, labelProperty = "name") {
   if (!items?.length) return '<p class="flavor-text">No related resources are listed.</p>';
   return `<div class="tag-cloud">${items.map(item => `<span class="info-tag">${escapeHTML(titleCase(item[labelProperty] || item.name))}</span>`).join("")}</div>`;
 }
 
-// Links each entry to this site's detail page; the return address brings visitors back to this game.
 function resourceLinks(items, page, parameter, valueFrom = item => item.name) {
   if (!items?.length) return '<p class="flavor-text">No related resources are listed.</p>';
   return `<div class="tag-cloud">${items.map(item => {
@@ -63,20 +47,12 @@ function resourceLinks(items, page, parameter, valueFrom = item => item.name) {
   }).join("")}</div>`;
 }
 
-// A species ID is also the ID of its default Pokémon; some species names are not Pokémon names.
-function resourceId(item) {
-  return item.url.split("/").filter(Boolean).pop();
-}
-
-// Builds the complete game version profile from all related data exposed by PokéAPI.
 function renderGame(version, versionGroup, generation) {
   const versionName = localizedName(version.names, version.name);
   const groupName = titleCase(versionGroup.name);
   const generationName = localizedName(generation.names, generation.name);
   const generationNumber = generation.name.replace("generation-", "").toUpperCase();
   const mainRegion = generation.main_region ? titleCase(generation.main_region.name) : "Not listed";
-  // Combine every region associated with the version group and always include the generation's main region.
-  // PokéAPI resources are deduplicated by URL (with the slug as a fallback).
   const regions = [...(versionGroup.regions || [])];
   if (generation.main_region) regions.push(generation.main_region);
   const allRegions = [...new Map(regions.map(region => [region.url || region.name, region])).values()];
@@ -88,7 +64,6 @@ function renderGame(version, versionGroup, generation) {
         return `<a class="info-tag region-location-link" href="${escapeHTML(gamesUrl)}">${escapeHTML(label)}<span aria-hidden="true"> →</span></a>`;
       }).join("")}</div>`
     : '<p class="flavor-text">No regions are listed for this game.</p>';
-  const detailReturn = new URLSearchParams(window.location.search).get("return");
   const pokemonLink = `games.html?version=${encodeURIComponent(version.name)}`;
 
   gameDetail.innerHTML = `
@@ -123,11 +98,10 @@ function renderGame(version, versionGroup, generation) {
   document.title = `${versionName} | Game Details | Pokédex`;
 }
 
-// Loads the selected version and all related resources available through its group and generation.
 async function initializeGameDetails() {
   if (!gameIdentifier) {
     gameDetailStatus.textContent = "No game version was selected. Open a Pokémon profile and choose one of its game appearances.";
-    window.dispatchEvent(new Event("page-data-ready"));
+    signalPageReady();
     return;
   }
   try {
@@ -140,7 +114,7 @@ async function initializeGameDetails() {
     gameDetailStatus.textContent = "Unable to load this game version. Check the version name or try again later.";
     console.error(error);
   } finally {
-    window.dispatchEvent(new Event("page-data-ready"));
+    signalPageReady();
   }
 }
 

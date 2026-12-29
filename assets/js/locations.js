@@ -1,8 +1,9 @@
 // PokéAPI resources used by the location explorer.
 const API_BASE = "https://pokeapi.co/api/v2";
 const VERSION_GROUPS_URL = `${API_BASE}/version-group?limit=1000&offset=0`;
+const PAGE_SIZE = 24;
+const { titleCase, resourceId, debounce, fetchJSON, mapWithConcurrency, loadWithCache, queryGraphQL, signalPageReady } = window.PokeApiHelper;
 
-// Page elements.
 const gameSelect = document.getElementById("locationGameSelect");
 const searchInput = document.getElementById("locationSearch");
 const titleElement = document.getElementById("locationTitle");
@@ -10,117 +11,44 @@ const countElement = document.getElementById("locationCount");
 const regionLabel = document.getElementById("locationRegionLabel");
 const statusElement = document.getElementById("locationStatus");
 const locationGrid = document.getElementById("locationGrid");
+const pageLabel = document.getElementById("pageLabel");
+const prevButton = document.getElementById("prevButton");
+const nextButton = document.getElementById("nextButton");
+
 const initialLocationParams = new URLSearchParams(window.location.search);
 let pendingSearchQuery = initialLocationParams.get("q") || "";
 const restoreScrollPosition = Number(initialLocationParams.get("scroll")) || 0;
 
-// Cached API data prevents repeated requests when visitors switch between games.
 const locationCache = new Map();
 const regionCache = new Map();
 let allLocations = [];
 let visibleLocations = [];
 let requestSequence = 0;
-
-// Pagination matches the other listing pages.
-const PAGE_SIZE = 24;
-const pageLabel = document.getElementById("pageLabel");
-const prevButton = document.getElementById("prevButton");
-const nextButton = document.getElementById("nextButton");
 let currentPage = 1;
 let pendingPage = Number.parseInt(initialLocationParams.get("page"), 10) || 1;
 
-// Converts API slugs into readable labels.
-function formatName(value) {
-  return value
-    .split("-")
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
-}
-function getResourceId(url) {
-  return url.match(/\/(\d+)\/?$/)?.[1] || "";
-}
-
-// Fetches JSON and reports useful errors for failed API responses.
-async function fetchResource(url, attempts = 4) {
-  if (window.PokeApiHelper) return window.PokeApiHelper.fetchJSON(url, { attempts });
-  let lastError;
-
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const response = await fetch(url);
-      if (response.status === 429 || response.status >= 500) {
-        const retryAfter = Number(response.headers.get("Retry-After"));
-        const delay = Number.isFinite(retryAfter) && retryAfter > 0
-          ? retryAfter * 1000
-          : 700 * (attempt + 1);
-        throw Object.assign(new Error(`PokéAPI request failed (${response.status})`), {
-          retryable: true,
-          delay
-        });
-      }
-
-      if (!response.ok) {
-        throw new Error(`PokéAPI request failed (${response.status})`);
-      }
-
-      return await response.json();
-    } catch (error) {
-      lastError = error;
-      const canRetry = error.retryable || error instanceof TypeError;
-      if (!canRetry || attempt === attempts - 1) break;
-      await new Promise(resolve => setTimeout(resolve, error.delay || 700 * (attempt + 1)));
-    }
-  }
-
-  throw lastError || new Error("Unable to reach PokéAPI.");
-}
-
-// Runs asynchronous work with a bounded concurrency limit.
-async function mapWithConcurrency(items, limit, callback) {
-  if (window.PokeApiHelper) return window.PokeApiHelper.mapWithConcurrency(items, limit, callback);
-  const results = new Array(items.length);
-  let nextIndex = 0;
-
-  async function worker() {
-    while (nextIndex < items.length) {
-      const currentIndex = nextIndex++;
-      results[currentIndex] = await callback(items[currentIndex], currentIndex);
-    }
-  }
-
-  const workers = Array.from(
-    { length: Math.min(limit, items.length) },
-    () => worker()
-  );
-
-  await Promise.all(workers);
-  return results;
-}
+const fetchResource = url => fetchJSON(url, { attempts: 4 });
 
 // Loads the lightweight version-group list for the game filter using cached GraphQL with REST fallback.
 async function loadGameOptions() {
   let groups = null;
-  if (window.PokeApiHelper) {
-    try {
-      groups = await window.PokeApiHelper.loadWithCache("version_groups_v1", async () => {
-        const data = await window.PokeApiHelper.queryGraphQL(`{
-          versiongroup(order_by: {id: asc}) { id name }
-        }`);
-        return (data.versiongroup || []).map(group => ({
-          name: group.name,
-          url: `${API_BASE}/version-group/${group.id}/`
-        }));
-      });
-    } catch (graphqlError) {
-      console.warn("Falling back to PokéAPI REST version groups:", graphqlError);
-    }
+  try {
+    groups = await loadWithCache("version_groups_v1", async () => {
+      const data = await queryGraphQL(`{
+        versiongroup(order_by: {id: asc}) { id name }
+      }`);
+      return (data.versiongroup || []).map(group => ({
+        name: group.name,
+        url: `${API_BASE}/version-group/${group.id}/`
+      }));
+    });
+  } catch (graphqlError) {
+    console.warn("Falling back to PokéAPI REST version groups:", graphqlError);
   }
 
   if (!groups) {
     const data = await fetchResource(VERSION_GROUPS_URL);
-    groups = (data.results || []).slice().sort((a, b) => {
-      return Number(getResourceId(a.url)) - Number(getResourceId(b.url));
-    });
+    groups = (data.results || []).slice().sort((a, b) => resourceId(a.url) - resourceId(b.url));
   }
 
   gameSelect.replaceChildren();
@@ -132,7 +60,7 @@ async function loadGameOptions() {
   groups.forEach(group => {
     const option = document.createElement("option");
     option.value = group.url;
-    option.textContent = formatName(group.name);
+    option.textContent = titleCase(group.name);
     gameSelect.appendChild(option);
   });
 
@@ -140,36 +68,23 @@ async function loadGameOptions() {
   return groups;
 }
 
-// Retrieves a region and caches its full response (REST fallback).
-async function getRegion(url) {
-  if (!regionCache.has(url)) {
+async function getCachedSessionResource(cacheMap, url) {
+  if (!cacheMap.has(url)) {
     const request = fetchResource(url).catch(error => {
-      regionCache.delete(url);
+      cacheMap.delete(url);
       throw error;
     });
-    regionCache.set(url, request);
+    cacheMap.set(url, request);
   }
-  return regionCache.get(url);
-}
-
-// Retrieves a location and caches its full response (REST fallback).
-async function getLocation(url) {
-  if (!locationCache.has(url)) {
-    const request = fetchResource(url).catch(error => {
-      locationCache.delete(url);
-      throw error;
-    });
-    locationCache.set(url, request);
-  }
-  return locationCache.get(url);
+  return cacheMap.get(url);
 }
 
 // Loads all locations for a version group in one cached GraphQL request.
 async function loadLocationsFromGraphQL(versionGroupId) {
-  if (!window.PokeApiHelper || !versionGroupId) throw new Error("GraphQL location lookup unavailable.");
+  if (!versionGroupId) throw new Error("GraphQL location lookup unavailable.");
 
-  return window.PokeApiHelper.loadWithCache(`locations_vg_v1:${versionGroupId}`, async () => {
-    const data = await window.PokeApiHelper.queryGraphQL(
+  return loadWithCache(`locations_vg_v1:${versionGroupId}`, async () => {
+    const data = await queryGraphQL(
       `query($vgId: Int!) {
         versiongroup(where: {id: {_eq: $vgId}}) {
           id
@@ -195,9 +110,7 @@ async function loadLocationsFromGraphQL(versionGroupId) {
     if (!versionGroup) throw new Error(`Version group ${versionGroupId} not found.`);
 
     const generationName = versionGroup.generation?.name || "";
-    const regions = (versionGroup.versiongroupregions || [])
-      .map(entry => entry.region)
-      .filter(Boolean);
+    const regions = (versionGroup.versiongroupregions || []).map(entry => entry.region).filter(Boolean);
 
     const locationMap = new Map();
     regions.forEach(region => {
@@ -231,7 +144,7 @@ async function loadLocationsFromREST(versionGroupUrl, sequence) {
 
   const generationName = versionGroup.generation.name;
   const regionResources = versionGroup.regions || [];
-  const regions = await mapWithConcurrency(regionResources, 5, region => getRegion(region.url));
+  const regions = await mapWithConcurrency(regionResources, 5, region => getCachedSessionResource(regionCache, region.url));
   if (sequence !== requestSequence) return null;
 
   const locationMap = new Map();
@@ -246,11 +159,11 @@ async function loadLocationsFromREST(versionGroupUrl, sequence) {
   });
 
   const locationResources = [...locationMap.values()];
-  statusElement.textContent = `Checking ${locationResources.length.toLocaleString()} locations for ${formatName(generationName)}...`;
+  statusElement.textContent = `Checking ${locationResources.length.toLocaleString()} locations for ${titleCase(generationName)}...`;
 
   const details = await mapWithConcurrency(locationResources, 10, async resource => {
     try {
-      const detail = await getLocation(resource.url);
+      const detail = await getCachedSessionResource(locationCache, resource.url);
       return {
         ...detail,
         regionName: resource.regionName,
@@ -278,7 +191,6 @@ async function loadLocationsFromREST(versionGroupUrl, sequence) {
   };
 }
 
-// Loads locations belonging to the regions included in the selected game group.
 async function loadLocationsForGame(versionGroupUrl, sequence) {
   window.showPageLoader?.("Finding locations across the Pokémon world...");
   statusElement.textContent = "Loading the selected game's regions and locations...";
@@ -287,7 +199,7 @@ async function loadLocationsForGame(versionGroupUrl, sequence) {
   searchInput.disabled = true;
 
   try {
-    const vgId = getResourceId(versionGroupUrl);
+    const vgId = resourceId(versionGroupUrl);
     let result;
     try {
       result = await loadLocationsFromGraphQL(vgId);
@@ -299,8 +211,8 @@ async function loadLocationsForGame(versionGroupUrl, sequence) {
     if (!result || sequence !== requestSequence) return;
 
     allLocations = result.locations;
-    titleElement.textContent = formatName(result.versionGroupName);
-    regionLabel.textContent = result.regionNames.map(formatName).join(" · ");
+    titleElement.textContent = titleCase(result.versionGroupName);
+    regionLabel.textContent = result.regionNames.map(titleCase).join(" · ");
     searchInput.disabled = false;
     searchInput.value = pendingSearchQuery;
     pendingSearchQuery = "";
@@ -308,7 +220,6 @@ async function loadLocationsForGame(versionGroupUrl, sequence) {
     pendingPage = 1;
     applySearch();
 
-    // Restore the visitor to the same position after the filtered cards render.
     if (restoreScrollPosition > 0) {
       requestAnimationFrame(() => window.scrollTo(0, restoreScrollPosition));
     }
@@ -326,8 +237,16 @@ async function loadLocationsForGame(versionGroupUrl, sequence) {
   }
 }
 
-// Creates a location card using DOM nodes and textContent for safe rendering.
-function createLocationCard(location) {
+function getEncodedReturnHref() {
+  const returnUrl = new URL("locations.html", window.location.href);
+  if (gameSelect.value) returnUrl.searchParams.set("game", gameSelect.value);
+  if (searchInput.value.trim()) returnUrl.searchParams.set("q", searchInput.value.trim());
+  if (currentPage > 1) returnUrl.searchParams.set("page", String(currentPage));
+  returnUrl.searchParams.set("scroll", String(Math.round(window.scrollY)));
+  return returnUrl.href;
+}
+
+function createLocationCard(location, returnHref) {
   const card = document.createElement("article");
   card.className = "location-card";
 
@@ -342,16 +261,15 @@ function createLocationCard(location) {
   const id = document.createElement("span");
   id.className = "location-id";
   id.textContent = `LOCATION #${location.id}`;
-
   top.append(icon, id);
 
   const heading = document.createElement("h3");
   heading.className = "location-card-title";
-  heading.textContent = formatName(location.name);
+  heading.textContent = titleCase(location.name);
 
   const region = document.createElement("p");
   region.className = "location-region";
-  region.textContent = `Region · ${formatName(location.region?.name || location.regionName || "Unknown")}`;
+  region.textContent = `Region · ${titleCase(location.region?.name || location.regionName || "Unknown")}`;
 
   const areaHeading = document.createElement("p");
   areaHeading.className = "location-area-heading";
@@ -364,7 +282,7 @@ function createLocationCard(location) {
     location.areas.forEach(area => {
       const areaTag = document.createElement("span");
       areaTag.className = "location-area-tag";
-      areaTag.textContent = formatName(area.name);
+      areaTag.textContent = titleCase(area.name);
       areaList.appendChild(areaTag);
     });
   } else {
@@ -376,14 +294,9 @@ function createLocationCard(location) {
 
   const detailsLink = document.createElement("a");
   detailsLink.className = "details-button location-details-button";
-  const returnUrl = new URL("locations.html", window.location.href);
-  if (gameSelect.value) returnUrl.searchParams.set("game", gameSelect.value);
-  if (searchInput.value.trim()) returnUrl.searchParams.set("q", searchInput.value.trim());
-  if (currentPage > 1) returnUrl.searchParams.set("page", String(currentPage));
-  returnUrl.searchParams.set("scroll", String(Math.round(window.scrollY)));
   const detailsUrl = new URL("location-details.html", window.location.href);
   detailsUrl.searchParams.set("id", location.id);
-  detailsUrl.searchParams.set("return", returnUrl.href);
+  detailsUrl.searchParams.set("return", returnHref);
   detailsLink.href = detailsUrl.href;
   detailsLink.textContent = "Explore location";
 
@@ -391,10 +304,8 @@ function createLocationCard(location) {
   return card;
 }
 
-// Filters the loaded locations by location, area, or region name.
 function applySearch() {
   const query = searchInput.value.trim().toLowerCase();
-
   visibleLocations = allLocations.filter(location => {
     const areaNames = (location.areas || []).map(area => area.name).join(" ");
     const regionName = location.region?.name || location.regionName || "";
@@ -404,11 +315,9 @@ function applySearch() {
       regionName.toLowerCase().includes(query)
     );
   });
-
   renderLocations();
 }
 
-// Renders the filtered location cards and their count.
 function renderLocations() {
   locationGrid.replaceChildren();
   countElement.textContent = visibleLocations.length.toLocaleString();
@@ -421,9 +330,12 @@ function renderLocations() {
   prevButton.disabled = currentPage === 1;
   nextButton.disabled = currentPage === totalPages;
 
-  pageItems.forEach(location => {
-    locationGrid.appendChild(createLocationCard(location));
-  });
+  if (pageItems.length) {
+    const fragment = document.createDocumentFragment();
+    const returnHref = getEncodedReturnHref();
+    pageItems.forEach(location => fragment.appendChild(createLocationCard(location, returnHref)));
+    locationGrid.appendChild(fragment);
+  }
 
   if (allLocations.length && !visibleLocations.length) {
     statusElement.textContent = "No locations match your search. Try another name.";
@@ -432,7 +344,6 @@ function renderLocations() {
   }
 }
 
-// Starts loading a new game selection and ignores results from older requests.
 gameSelect.addEventListener("change", () => {
   requestSequence += 1;
   const sequence = requestSequence;
@@ -456,13 +367,11 @@ gameSelect.addEventListener("change", () => {
   loadLocationsForGame(gameSelect.value, sequence);
 });
 
-// Updates the visible cards as the visitor types.
-searchInput.addEventListener("input", () => {
+searchInput.addEventListener("input", debounce(() => {
   currentPage = 1;
   applySearch();
-});
+}));
 
-// Clears the page position while a new set of locations loads.
 function resetPagination() {
   currentPage = 1;
   pageLabel.textContent = "";
@@ -470,7 +379,6 @@ function resetPagination() {
   nextButton.disabled = true;
 }
 
-// Moves between result pages and returns to the top of the list.
 function changePage(step) {
   currentPage += step;
   renderLocations();
@@ -479,7 +387,6 @@ function changePage(step) {
 prevButton.addEventListener("click", () => changePage(-1));
 nextButton.addEventListener("click", () => changePage(1));
 
-// Loads game choices when the page opens.
 async function initializeLocationsPage() {
   try {
     await loadGameOptions();
@@ -497,9 +404,7 @@ async function initializeLocationsPage() {
     statusElement.textContent = "Could not connect to PokéAPI. Refresh the page to try again.";
     console.error(error);
   } finally {
-    // Releases the shared page loader after the game filter is ready.
-    if (window.PokeApiHelper) window.PokeApiHelper.signalPageReady();
-    else window.dispatchEvent(new Event("page-data-ready"));
+    signalPageReady();
   }
 }
 

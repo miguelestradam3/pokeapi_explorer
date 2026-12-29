@@ -1,23 +1,17 @@
-// Stores the PokéAPI root URL used by home-page REST fallback requests.
+// Powers the main Pokédex explorer with GraphQL caching, REST fallback, filtering, and sorting.
 const API_URL = "https://pokeapi.co/api/v2";
-// Sets how many Pokémon cards are displayed on each page.
 const PAGE_SIZE = 24;
-// Defines the canonical base-stat order used when hydrating compact cached records.
 const STAT_NAMES = ["hp", "attack", "defense", "special-attack", "special-defense", "speed"];
-// Stores the full list of Pokémon entries, including cached types, base stats, and card artwork when available.
+const { titleCase, escapeHTML, resourceId, debounce, fetchJSON, mapWithConcurrency, loadWithCache, queryGraphQL, signalPageReady } = window.PokeApiHelper;
+
 let allPokemon = [];
-// Stores the currently displayed Pokémon after filtering and sorting.
 let filteredPokemon = [];
-// Stores the current page number.
 let currentPage = 1;
-// Stores the currently selected type filter.
 let selectedType = "";
-// Caches detailed REST Pokémon responses to avoid requesting the same Pokémon repeatedly in fallback mode.
-const pokemonCache = new Map();
-// Stores the shared task that loads base stats for the complete Pokédex only once in REST fallback mode.
 let baseStatsLoadingPromise = null;
-// Tracks whether the full card and base-stat dataset was loaded in bulk.
 let catalogHasFullCardData = false;
+const pokemonCache = new Map();
+
 const pokemonGrid = document.getElementById("pokemonGrid");
 const statusMessage = document.getElementById("statusMessage");
 const searchInput = document.getElementById("searchInput");
@@ -43,35 +37,18 @@ function updateListingUrl() {
   window.history.replaceState(null, "", url.href);
 }
 
-// Builds a details link that remembers this exact listing URL and result section.
-function createDetailsUrl(pokemonId) {
+// Computes the encoded return URL once per render rather than per card.
+function getReturnParam() {
   const returnUrl = new URL(window.location.href);
   returnUrl.hash = "pokemonExplorer";
-  const detailsUrl = new URL("details.html", window.location.href);
-  detailsUrl.searchParams.set("id", pokemonId);
-  detailsUrl.searchParams.set("return", returnUrl.href);
-  return detailsUrl.href;
+  return encodeURIComponent(returnUrl.href);
 }
 
-// Retrieves JSON data from an API URL using the shared retryable fetcher when available.
-async function fetchJSON(url) {
-  if (window.PokeApiHelper) return window.PokeApiHelper.fetchJSON(url);
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`API request failed (${response.status})`);
-  return response.json();
-}
-
-// Converts a Pokémon name into a readable title.
-function titleCase(value) {
-  return value.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-// Creates a type badge using the matching CSS type color.
 function typeBadge(typeName) {
-  return `<span class="type-badge type-${typeName}">${typeName}</span>`;
+  const safeType = escapeHTML(typeName);
+  return `<span class="type-badge type-${safeType}">${safeType}</span>`;
 }
 
-// Gets a Pokémon's best available official artwork or a fallback sprite.
 function getArtwork(pokemon) {
   return (
     pokemon.artwork ||
@@ -82,7 +59,6 @@ function getArtwork(pokemon) {
   );
 }
 
-// Populates the type dropdown from an array of PokéAPI type slugs.
 function populateTypeFilter(typeNames) {
   typeFilter.length = 1;
   typeNames
@@ -95,7 +71,6 @@ function populateTypeFilter(typeNames) {
     });
 }
 
-// Checks whether a Pokémon matches the current name or Pokédex number query.
 function matchesSearch(pokemon, rawQuery) {
   const query = rawQuery.trim().toLowerCase();
   if (!query) return true;
@@ -123,10 +98,8 @@ function hydrateCatalogEntry(entry) {
 
 // Loads all Pokémon, types, base stats, and card artwork in one cached GraphQL request.
 async function loadCatalogFromGraphQL() {
-  if (!window.PokeApiHelper) throw new Error("PokeApiHelper is unavailable.");
-
-  const compactCatalog = await window.PokeApiHelper.loadWithCache("home_catalog_v1", async () => {
-    const data = await window.PokeApiHelper.queryGraphQL(`{
+  const compactCatalog = await loadWithCache("home_catalog_v1", async () => {
+    const data = await queryGraphQL(`{
       pokemon(order_by: {id: asc}) {
         id
         name
@@ -166,25 +139,22 @@ async function loadCatalogFromGraphQL() {
   resultCount.textContent = allPokemon.length.toLocaleString();
 }
 
-// Loads the available Pokémon types into the type dropdown via REST (fallback).
 async function loadTypes() {
   const data = await fetchJSON(`${API_URL}/type`);
   populateTypeFilter(data.results.map(type => type.name));
 }
 
-// Loads the Pokémon name index via REST (fallback).
 async function loadPokemonIndex() {
   const data = await fetchJSON(`${API_URL}/pokemon?limit=2000&offset=0`);
   allPokemon = data.results.map(item => ({
     name: item.name,
     url: item.url,
-    id: Number(item.url.split("/").filter(Boolean).pop())
+    id: resourceId(item.url)
   }));
   catalogHasFullCardData = false;
   resultCount.textContent = allPokemon.length.toLocaleString();
 }
 
-// Returns the detailed Pokémon record, using the local cache when possible (REST fallback).
 async function getPokemon(item) {
   if (item.cardReady) return item;
   if (pokemonCache.has(item.url)) return pokemonCache.get(item.url);
@@ -193,41 +163,31 @@ async function getPokemon(item) {
   return pokemon;
 }
 
-// Displays a loading, empty, or error message.
 function showStatus(message, visible = true) {
   statusMessage.textContent = message;
   statusMessage.classList.toggle("hidden", !visible);
 }
 
-// Builds a single Pokémon card using either compact GraphQL data or a full REST record.
-function createPokemonCard(pokemon) {
-  const image = getArtwork(pokemon);
+function createPokemonCard(pokemon, returnParam) {
+  const image = escapeHTML(getArtwork(pokemon));
   const typeNames = (pokemon.types || []).map(entry =>
     typeof entry === "string" ? entry : entry.type.name
   );
-  const types = typeNames.map(typeBadge).join("");
+  const safeName = escapeHTML(pokemon.name);
+  const detailsHref = `details.html?id=${encodeURIComponent(pokemon.id)}&return=${returnParam}`;
 
   return `
     <article class="pokemon-card">
       <span class="card-number">#${String(pokemon.id).padStart(4, "0")}</span>
       <div class="card-art">
-        <img
-          src="${image}"
-          alt="${pokemon.name}"
-          loading="lazy"
-        >
+        <img src="${image}" alt="${safeName}" loading="lazy" decoding="async">
       </div>
-      <h3 class="card-name">${titleCase(pokemon.name)}</h3>
-      <div class="type-list">${types}</div>
-      <a
-        class="details-button"
-        href="${createDetailsUrl(pokemon.id)}"
-        aria-label="View ${pokemon.name} details"
-      >
+      <h3 class="card-name">${escapeHTML(titleCase(pokemon.name))}</h3>
+      <div class="type-list">${typeNames.map(typeBadge).join("")}</div>
+      <a class="details-button" href="${detailsHref}" aria-label="View ${safeName} details">
         View details <span aria-hidden="true">→</span>
       </a>
-    </article>
-  `;
+    </article>`;
 }
 
 // Loads base stats for every Pokémon when REST fallback mode is active.
@@ -240,31 +200,28 @@ async function ensureBaseStatsLoaded() {
     let completed = 0;
     let failedRequests = 0;
 
-    const loadSingleStats = async item => {
-      try {
-        const pokemon = await getPokemon(item);
-        item.baseStats = Object.fromEntries(pokemon.stats.map(stat => [stat.stat.name, stat.base_stat]));
-        item.types = item.types || pokemon.types.map(entry => entry.type.name);
-        item.artwork = item.artwork || pokemon.sprites.other?.["official-artwork"]?.front_default || "";
-        item.front = item.front || pokemon.sprites.front_default || "";
-        item.cardReady = true;
-      } catch (error) {
-        failedRequests += 1;
-      }
-      completed += 1;
-      if (completed % 25 === 0 || completed === queue.length) {
-        showStatus(`Loading base stats: ${completed.toLocaleString()} of ${queue.length.toLocaleString()} Pokémon...`);
-      }
-    };
-
-    if (window.PokeApiHelper) {
-      await window.PokeApiHelper.mapWithConcurrency(queue, 20, loadSingleStats);
-    } else {
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < queue.length) await loadSingleStats(queue[cursor++]);
-      };
-      await Promise.all(Array.from({ length: 16 }, () => worker()));
+    window.showPageLoader?.("Preparing base-stat rankings...");
+    try {
+      await mapWithConcurrency(queue, 20, async item => {
+        try {
+          const pokemon = await getPokemon(item);
+          item.baseStats = Object.fromEntries(pokemon.stats.map(stat => [stat.stat.name, stat.base_stat]));
+          item.types = item.types || pokemon.types.map(entry => entry.type.name);
+          item.artwork = item.artwork || pokemon.sprites.other?.["official-artwork"]?.front_default || "";
+          item.front = item.front || pokemon.sprites.front_default || "";
+          item.cardReady = true;
+        } catch (error) {
+          failedRequests += 1;
+        }
+        completed += 1;
+        if (completed % 25 === 0 || completed === queue.length) {
+          const progress = `Loading base stats: ${completed.toLocaleString()} of ${queue.length.toLocaleString()} Pokémon...`;
+          showStatus(progress);
+          window.showPageLoader?.(progress);
+        }
+      });
+    } finally {
+      window.hidePageLoader?.();
     }
 
     if (failedRequests) {
@@ -275,7 +232,6 @@ async function ensureBaseStatsLoaded() {
   return baseStatsLoadingPromise;
 }
 
-// Sorts the current result set using the selected sorting option.
 function sortResults() {
   const sort = sortFilter.value;
   const statMatch = sort.match(/^stat-(.+)-(asc|desc)$/);
@@ -283,7 +239,6 @@ function sortResults() {
   if (statMatch) {
     const statName = statMatch[1];
     const direction = statMatch[2] === "desc" ? -1 : 1;
-
     filteredPokemon.sort((a, b) => {
       const aStat = a.baseStats?.[statName] ?? 0;
       const bStat = b.baseStats?.[statName] ?? 0;
@@ -318,26 +273,28 @@ async function renderPage() {
     return;
   }
 
-  // Renders immediately with zero extra network calls when card data is already cached.
+  const returnParam = getReturnParam();
   if (pageItems.every(item => item.cardReady)) {
-    pokemonGrid.innerHTML = pageItems.map(createPokemonCard).join("");
+    pokemonGrid.innerHTML = pageItems.map(item => createPokemonCard(item, returnParam)).join("");
     showStatus("", false);
     return;
   }
 
   pokemonGrid.innerHTML = "";
   showStatus("Loading Pokémon...", true);
+  window.showPageLoader?.("Loading Pokémon...");
   try {
     const records = await Promise.all(pageItems.map(getPokemon));
-    pokemonGrid.innerHTML = records.map(createPokemonCard).join("");
+    pokemonGrid.innerHTML = records.map(item => createPokemonCard(item, returnParam)).join("");
     showStatus("", false);
   } catch (error) {
     showStatus("Unable to load Pokémon. Please check your connection and try again.");
     console.error(error);
+  } finally {
+    window.hidePageLoader?.();
   }
 }
 
-// Filters the full Pokémon index using the search input.
 function applySearch({ preservePage = false, writeUrl = true } = {}) {
   const query = searchInput.value;
   filteredPokemon = allPokemon.filter(pokemon => matchesSearch(pokemon, query));
@@ -367,7 +324,9 @@ async function applyTypeFilter({ preservePage = false, writeUrl = true } = {}) {
     return;
   }
 
-  showStatus("Filtering Pokémon by type...");
+  const loadingText = `Filtering ${titleCase(selectedType)}-type Pokémon...`;
+  showStatus(loadingText);
+  window.showPageLoader?.(loadingText);
   pokemonGrid.innerHTML = "";
   try {
     const data = await fetchJSON(`${API_URL}/type/${selectedType}`);
@@ -381,38 +340,33 @@ async function applyTypeFilter({ preservePage = false, writeUrl = true } = {}) {
   } catch (error) {
     showStatus("Unable to filter Pokémon. Please try again.");
     console.error(error);
+  } finally {
+    window.hidePageLoader?.();
   }
 }
 
-// Updates the search results while respecting the selected type.
-function handleSearch() {
+const handleSearch = debounce(() => {
   if (selectedType) applyTypeFilter();
   else applySearch();
-}
+});
 
-// Loads the next page when the next button is clicked.
 nextButton.addEventListener("click", () => {
   currentPage += 1;
   renderPage();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// Loads the previous page when the previous button is clicked.
 prevButton.addEventListener("click", () => {
   currentPage -= 1;
   renderPage();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// Applies the search whenever the user changes the search text.
 searchInput.addEventListener("input", handleSearch);
-// Applies the selected type filter when the dropdown changes.
 typeFilter.addEventListener("change", applyTypeFilter);
 
-// Reorders the current results when the sorting option changes.
 sortFilter.addEventListener("change", async () => {
   const isStatSort = sortFilter.value.startsWith("stat-");
-
   if (isStatSort && !allPokemon.every(pokemon => pokemon.baseStats)) {
     showStatus("Preparing base-stat rankings...");
     try {
@@ -431,7 +385,6 @@ sortFilter.addEventListener("change", async () => {
   renderPage();
 });
 
-// Supports the slash keyboard shortcut to focus the search box.
 document.addEventListener("keydown", event => {
   if (event.key === "/" && document.activeElement.tagName !== "INPUT") {
     event.preventDefault();
@@ -439,7 +392,6 @@ document.addEventListener("keydown", event => {
   }
 });
 
-// Starts loading the Pokémon catalog and restores any shared listing filters when the page opens.
 async function initializeApp() {
   try {
     try {
@@ -470,11 +422,8 @@ async function initializeApp() {
     showStatus("Could not connect to PokéAPI. Refresh the page to try again.");
     console.error(error);
   } finally {
-    // Lets the shared loading screen clear after the listing is ready or its error is shown.
-    if (window.PokeApiHelper) window.PokeApiHelper.signalPageReady();
-    else window.dispatchEvent(new Event("page-data-ready"));
+    signalPageReady();
   }
 }
 
-// Initializes the home page.
 initializeApp();
