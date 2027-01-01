@@ -3,24 +3,30 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <meta content="Search every move and filter by type, damage class, and generation." name="description"/>
+  <meta content="Search Pok&eacute;mon moves and filter by type, damage class and generation. Compare power, accuracy and PP." name="description"/>
+  <meta content="Pok&eacute;mon moves, move power, accuracy, PP" name="keywords"/>
+  <meta content="website" property="og:type"/>
+  <meta content="Pok&eacute;mon Moves List | Pok&eacute;dex" property="og:title"/>
+  <meta content="Search Pok&eacute;mon moves and filter by type, damage class and generation. Compare power, accuracy and PP." property="og:description"/>
+  <meta content="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png" property="og:image"/>
+  <meta content="Machamp" property="og:image:alt"/>
+  <meta content="summary" name="twitter:card"/>
+  <meta content="Pok&eacute;mon Moves List | Pok&eacute;dex" name="twitter:title"/>
+  <meta content="Search Pok&eacute;mon moves and filter by type, damage class and generation. Compare power, accuracy and PP." name="twitter:description"/>
+  <meta content="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png" name="twitter:image"/>
   <meta content="#050505" name="theme-color"/>
   <meta content="Pok&eacute;dex Explorer" property="og:site_name"/>
-  <meta content="summary" name="twitter:card"/>
   <meta content="Pok&eacute;dex" name="apple-mobile-web-app-title"/>
   <meta content="yes" name="apple-mobile-web-app-capable"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" property="og:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." property="og:description"/>
-  <meta content="website" property="og:type"/>
-  <meta content="About &amp; Credits | Pok&eacute;dex" name="twitter:title"/>
-  <meta content="About the Pok&eacute;dex Explorer, with credits to Pok&eacute;API and Pok&eacute;mon artwork owners." name="twitter:description"/>
   <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
   <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="site.webmanifest" rel="manifest"/>
   <title>
-   Moves | Pok&eacute;dex
+   Pok&eacute;mon Moves List | Pok&eacute;dex
   </title>
+  <link href="https://miguelestradam3.github.io/pokeapi_explorer/moves.html" rel="canonical"/>
+  <meta content="https://miguelestradam3.github.io/pokeapi_explorer/moves.html" property="og:url"/>
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
   <link crossorigin="" href="https://graphql.pokeapi.co" rel="preconnect"/>
@@ -36,14 +42,14 @@
  </head>
  <body class="page-loading" data-loading-mode="data" data-explorer="moves">
   <div aria-label="Loading moves" aria-live="polite" class="page-loader" id="pageLoader" role="status">
-   <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+   <img alt="Pok&eacute; Ball" class="page-loader-icon" src="assets/img/pokeball.svg"/>
    <p>
     Loading moves...
    </p>
   </div>
   <header class="site-header" id="top">
    <a aria-label="Pok&eacute;dex home" class="brand" href="index.html">
-    <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+    <img alt="Pok&eacute; Ball" class="brand-mark" src="assets/img/pokeball.svg"/>
     <span class="brand-wordmark">
      Pok&eacute;
      <span class="brand-accent">
@@ -62,8 +68,8 @@
      <a class="hero-button" href="#explorer">Explore moves <span aria-hidden="true">&darr;</span></a>
     </div>
     <div aria-hidden="true" class="hero-artwork">
-     <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png"/>
-     <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"/>
+     <img alt="Machamp" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/68.png"/>
+     <img alt="Charizard" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"/>
      <span class="hero-orbit hero-orbit-one"></span>
      <span class="hero-orbit hero-orbit-two"></span>
     </div>
@@ -111,7 +117,7 @@
    <div class="footer-content container">
     <div class="footer-brand-block">
      <a class="footer-brand" href="index.html">
-      <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+      <img alt="Pok&eacute; Ball" class="brand-mark" src="assets/img/pokeball.svg"/>
       <span class="footer-wordmark">
        Pok&eacute;dex
       </span>

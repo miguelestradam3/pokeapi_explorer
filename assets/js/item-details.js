@@ -216,7 +216,13 @@ function renderItem(item) {
       ${panel("Names in Other Languages", names)}
       ${panel("Descriptions by Game", descriptions(item))}
     </section>`;
-  document.title = `${name} | Item Details | Pokédex`;
+  window.PokeApiHelper.setCanonical("item-details.html", "item", item.name);
+  window.PokeApiHelper.setPageMetadata(
+    `${name} | Item Details | Pokédex`,
+    description || `${name} item details, category, and effect.`,
+    item.sprites?.default,
+    name
+  );
   fillPanel("itemLocations", () => loadLocations(item));
   fillPanel("itemFling", () => loadFlingEffect(item));
   fillPanel("itemBaby", () => loadBabyTrigger(item));

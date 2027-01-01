@@ -224,7 +224,53 @@
     window.dispatchEvent(new Event("page-data-ready"));
   }
 
+  // Keeps the browser title and social metadata aligned with the record on screen.
+  function summarize(value) {
+    const text = String(value || "").replace(/\s+/g, " ").trim();
+    if (text.length <= 160) return text;
+    const clipped = text.slice(0, 157);
+    const lastSpace = clipped.lastIndexOf(" ");
+    return `${(lastSpace > 80 ? clipped.slice(0, lastSpace) : clipped).trim()}...`;
+  }
+
+  function setPageMetadata(title, description, image, imageName) {
+    if (title) document.title = title;
+    const summary = summarize(description);
+    const updates = [
+      ['meta[name="description"]', summary],
+      ['meta[property="og:title"]', title],
+      ['meta[property="og:description"]', summary],
+      ['meta[name="twitter:title"]', title],
+      ['meta[name="twitter:description"]', summary],
+      ['meta[name="keywords"]', title && `${title.split(" | ")[0]}, Pokémon, Pokédex`],
+      ['meta[property="og:image"]', image],
+      ['meta[name="twitter:image"]', image],
+      ['meta[property="og:image:alt"]', image && imageName]
+    ];
+    updates.forEach(([selector, value]) => {
+      if (!value) return;
+      const element = document.head.querySelector(selector);
+      if (element) element.setAttribute("content", value);
+    });
+  }
+
+  // Gives each detail record one preferred address, leaving out extras such as the return link.
+  const SITE_URL = "https://miguelestradam3.github.io/pokeapi_explorer/";
+  function setCanonical(page, parameter, value) {
+    const url = `${SITE_URL}${page}?${parameter}=${encodeURIComponent(value)}`;
+    const add = (tag, attributes) => document.head.appendChild(Object.assign(document.createElement(tag), attributes));
+    const link = document.head.querySelector('link[rel="canonical"]') || add("link", { rel: "canonical" });
+    link.href = url;
+    let meta = document.head.querySelector('meta[property="og:url"]');
+    if (!meta) {
+      meta = add("meta", {});
+      meta.setAttribute("property", "og:url");
+    }
+    meta.content = url;
+  }
+
   window.PokeApiHelper = {
+    setCanonical,
     getCached,
     setCached,
     loadWithCache,
@@ -237,6 +283,7 @@
     resourceId,
     generationLabel,
     debounce,
-    signalPageReady
+    signalPageReady,
+    setPageMetadata
   };
 })();

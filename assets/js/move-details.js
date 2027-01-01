@@ -224,7 +224,11 @@ function renderMove(move) {
       ${panel("Names in Other Languages", otherNames(move))}
       ${panel("Descriptions by Game", flavorHistory(move), "move-wide")}
     </section>`;
-  document.title = `${englishName} | Move Details | Pokédex`;
+  window.PokeApiHelper.setCanonical("move-details.html", "move", move.name);
+  window.PokeApiHelper.setPageMetadata(
+    `${englishName} | Move Details | Pokédex`,
+    `${englishName}, a ${titleCase(move.type?.name || "")}-type Pokémon move: power, accuracy, PP, effect and type effectiveness.`
+  );
   fillPanel("moveEffectiveness", () => loadEffectiveness(move));
   fillPanel("moveMachines", () => loadMachines(move));
   fillPanel("moveContest", () => loadContest(move));

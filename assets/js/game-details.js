@@ -95,7 +95,11 @@ function renderGame(version, versionGroup, generation) {
       <article class="info-panel"><h3>Generation Types (${generation.types.length})</h3>${resourceTags(generation.types)}</article>
       <article class="info-panel"><h3>All Version Groups in Generation (${generation.version_groups.length})</h3>${resourceTags(generation.version_groups)}</article>
     </section>`;
-  document.title = `${versionName} | Game Details | Pokédex`;
+  window.PokeApiHelper.setCanonical("game-details.html", "version", version.name);
+  window.PokeApiHelper.setPageMetadata(
+    `${versionName} | Game Details | Pokédex`,
+    `${versionName} in ${generationName}. Version group ${groupName}, main region ${mainRegion}.`
+  );
 }
 
 async function initializeGameDetails() {

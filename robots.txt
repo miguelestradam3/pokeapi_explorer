@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://miguelestradam3.github.io/pokeapi_explorer/sitemap.xml

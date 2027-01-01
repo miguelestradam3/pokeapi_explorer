@@ -106,7 +106,7 @@ function renderAbility(ability) {
   const generation = ability.generation;
 
   abilityDetail.innerHTML = `
-    <section class="detail-hero"><div class="detail-art"><img src="assets/img/pokeball-512.png" alt="Poké Ball ability icon" decoding="async"></div>
+    <section class="detail-hero"><div class="detail-art"><img src="assets/img/pokeball-512.png" alt="Poké Ball" decoding="async"></div>
       <div><p class="detail-number">POKÉMON ABILITY · #${escapeHTML(ability.id)}</p>
         <h1 class="detail-title">${escapeHTML(titleCase(ability.name))}</h1>
         <p class="flavor-text">${escapeHTML(englishEffect?.short_effect || englishEffect?.effect || "No English summary is available.")}</p>
@@ -148,7 +148,13 @@ async function initializeAbility() {
   }
   try {
     const ability = await fetchJSON(`${API_URL}/ability/${encodeURIComponent(abilityIdentifier.toLowerCase())}/`);
-    document.title = `${titleCase(ability.name)} | Ability | Pokédex`;
+    const abilityName = titleCase(ability.name);
+    const effectSummary = ability.effect_entries?.find(entry => entry.language?.name === "en");
+    window.PokeApiHelper.setCanonical("ability-details.html", "ability", ability.name);
+    window.PokeApiHelper.setPageMetadata(
+      `${abilityName} | Ability | Pokédex`,
+      effectSummary?.short_effect || effectSummary?.effect || `${abilityName} ability details and the Pokémon that can have it.`
+    );
     renderAbility(ability);
     abilityDetailStatus.classList.add("hidden");
   } catch (error) {

@@ -121,7 +121,7 @@ function createCard(item, encodedReturn) {
     <article class="pokemon-card item-card">
       <span class="card-number">#${String(item.id).padStart(4, "0")}</span>
       <div class="card-art">
-        <img src="${escapeHTML(item.sprite || "assets/img/pokeball.svg")}" alt="" loading="lazy" decoding="async" class="${item.sprite ? "item-sprite" : "item-placeholder"}"
+        <img src="${escapeHTML(item.sprite || "assets/img/pokeball.svg")}" alt="${escapeHTML(item.label)}" loading="lazy" decoding="async" class="${item.sprite ? "item-sprite" : "item-placeholder"}"
           onerror="this.onerror=null;this.className='item-placeholder';this.src='assets/img/pokeball.svg'">
       </div>
       <h3 class="card-name">${escapeHTML(item.label)}</h3>

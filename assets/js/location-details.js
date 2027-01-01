@@ -147,7 +147,11 @@ function renderLocation(location, region, areas) {
   const regionName = getEnglishName(region?.names) || titleCase(region?.name || location.region?.name || "Unknown region");
   const names = getEnglishName(location.names);
   titleElement.textContent = titleCase(location.name);
-  document.title = `${titleCase(location.name)} | Pokédex Locations`;
+  window.PokeApiHelper.setCanonical("location-details.html", "id", location.id);
+  window.PokeApiHelper.setPageMetadata(
+    `${titleCase(location.name)} | Pokédex Locations`,
+    `${titleCase(location.name)} (${regionName}): the Pokémon found here, with encounter methods, games, levels and chances.`
+  );
   subtitleElement.textContent = names && names.toLowerCase() !== location.name ? names : `Explore ${titleCase(location.name)} in ${regionName}.`;
   const areaCount = location.areas?.length || 0;
   const pokemonCount = areas.reduce((sum, area) => sum + (area.pokemon_encounters?.length || 0), 0);

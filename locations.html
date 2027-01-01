@@ -3,19 +3,28 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
-  <meta content="Explore Pok&eacute;mon world locations across game versions and regions." name="description"/>
+  <meta content="Browse locations in the Pok&eacute;mon world by region and see which Pok&eacute;mon can be encountered there." name="description"/>
+  <meta content="Pok&eacute;mon locations, regions, routes, encounters" name="keywords"/>
+  <meta content="website" property="og:type"/>
+  <meta content="Pok&eacute;mon Locations and Regions | Pok&eacute;dex" property="og:title"/>
+  <meta content="Browse locations in the Pok&eacute;mon world by region and see which Pok&eacute;mon can be encountered there." property="og:description"/>
+  <meta content="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png" property="og:image"/>
+  <meta content="Snorlax" property="og:image:alt"/>
+  <meta content="summary" name="twitter:card"/>
+  <meta content="Pok&eacute;mon Locations and Regions | Pok&eacute;dex" name="twitter:title"/>
+  <meta content="Browse locations in the Pok&eacute;mon world by region and see which Pok&eacute;mon can be encountered there." name="twitter:description"/>
+  <meta content="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/143.png" name="twitter:image"/>
   <meta content="#050505" name="theme-color"/>
   <meta content="Pok&eacute;dex Explorer" property="og:site_name"/>
-  <meta content="Pok&eacute;mon Locations | Pok&eacute;dex" property="og:title"/>
-  <meta content="Explore cities, routes, caves, and other locations across Pok&eacute;mon games." property="og:description"/>
-  <meta content="website" property="og:type"/>
   <link href="assets/img/pokeball.svg" rel="icon" type="image/svg+xml"/>
   <link href="assets/img/pokeball-32.png" rel="icon" sizes="32x32" type="image/png"/>
   <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
   <link href="site.webmanifest" rel="manifest"/>
   <title>
-   Pok&eacute;mon Locations | Pok&eacute;dex
+   Pok&eacute;mon Locations and Regions | Pok&eacute;dex
   </title>
+  <link href="https://miguelestradam3.github.io/pokeapi_explorer/locations.html" rel="canonical"/>
+  <meta content="https://miguelestradam3.github.io/pokeapi_explorer/locations.html" property="og:url"/>
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
   <link crossorigin="" href="https://graphql.pokeapi.co" rel="preconnect"/>
@@ -32,14 +41,14 @@
  </head>
  <body class="page-loading page-locations" data-loading-mode="data">
   <div aria-label="Loading locations" aria-live="polite" class="page-loader" id="pageLoader" role="status">
-   <img alt="" class="page-loader-icon" src="assets/img/pokeball.svg"/>
+   <img alt="Pok&eacute; Ball" class="page-loader-icon" src="assets/img/pokeball.svg"/>
    <p>
     Loading Pok&eacute;mon locations...
    </p>
   </div>
   <header class="site-header" id="top">
    <a aria-label="Pok&eacute;dex home" class="brand" href="index.html">
-    <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+    <img alt="Pok&eacute; Ball" class="brand-mark" src="assets/img/pokeball.svg"/>
     <span class="brand-wordmark">
      Pok&eacute;
      <span class="brand-accent">
@@ -73,8 +82,8 @@
      </a>
     </div>
     <div aria-hidden="true" class="hero-artwork">
-     <img alt="" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
-     <img alt="" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
+     <img alt="Pikachu" class="hero-pokemon hero-pokemon-one" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"/>
+     <img alt="Eevee" class="hero-pokemon hero-pokemon-two" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"/>
      <span class="hero-orbit hero-orbit-one">
      </span>
      <span class="hero-orbit hero-orbit-two">
@@ -149,7 +158,7 @@
    <div class="footer-content container">
     <div class="footer-brand-block">
      <a class="footer-brand" href="index.html">
-      <img alt="" class="brand-mark" src="assets/img/pokeball.svg"/>
+      <img alt="Pok&eacute; Ball" class="brand-mark" src="assets/img/pokeball.svg"/>
       <span class="footer-wordmark">
        Pok&eacute;dex
       </span>
